@@ -111,11 +111,11 @@ class SPPF2Dot {
   private void sppfSubtreeToDot(SPPFSymbolNode sppfn) {
     boolean isAmbiguous = sppfn.packNodes.size() > 1;
     if (sppfn.isSymbol())
-      outputStream.println("\"" + sppfn.number + "\"" + symbolNodeStyle + " [label=\"" + sppfn.number + " " + sppfn.grammarNode.toString() + " "
+      outputStream.println("\"" + sppfn.number + "\"" + symbolNodeStyle + " [label=\"" + sppfn.number + ":" + sppfn.grammarNode.toString() + "  "
           + sppfn.leftExtent + ", " + sppfn.rightExtent + "\"]");
     else
-      outputStream.println("\"" + sppfn.number + "\"" + intermediateNodeStyle + " [label=\"" + sppfn.number + " " + sppfn.grammarNode.toStringAsProduction()
-          + " " + sppfn.leftExtent + ", " + sppfn.rightExtent + "\"]");
+      outputStream.println("\"" + sppfn.number + "\"" + intermediateNodeStyle + " [label=\"" + sppfn.number + ":" + sppfn.grammarNode.toStringAsProduction()
+          + "  " + sppfn.leftExtent + "," + sppfn.rightExtent + "\"]");
 
     if (isAmbiguous) outputStream.println(ambiguousStyle);
     if (sppf.cyclic.get(sppfn.number)) outputStream.println(cycleStyle);
@@ -125,8 +125,8 @@ class SPPF2Dot {
     for (SPPFPackedNode p : sppfn.packNodes) {
       boolean isCyclicP = sppf.cyclic.get(p.number);
 
-      outputStream.println("\"" + p.number + "\"" + packNodeStyle + " [label=\"" + (p.suppressed ? "*" : "") + p.number + ": "
-          + p.grammarNode.toStringAsProduction() + " , " + p.pivot + "\"]");
+      outputStream.println("\"" + p.number + "\"" + packNodeStyle + " [label=\"" + (p.suppressed ? "*" : "") + p.number + ":"
+          + p.grammarNode.toStringAsProduction() + "   " + p.pivot + "\"]");
       if (isCyclicP) outputStream.println(cycleStyle);
       if (!sppf.rootReachable.get(p.number)) outputStream.println(unreachablePackNodeStyle);
       if (p.suppressed) outputStream.println(suppressedPackNodeStyle);

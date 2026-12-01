@@ -17,8 +17,6 @@ public abstract class AbstractStacks implements DisplayInterface {
   public abstract void pop(AbstractDerivations derivations, AbstractTasks tasks, int tokenIndex, AbstractStackNode stackNode,
       AbstractDerivationNode derivationNode);
 
-  public abstract void toDot();
-
   public long nodeCardinality() {
     return 0;
   }
@@ -30,4 +28,10 @@ public abstract class AbstractStacks implements DisplayInterface {
   public long popCardinality() {
     return 0;
   }
+
+  public abstract AbstractStackNode pushnew(AbstractDerivations derivations, AbstractTasks tasks, int inputIndex, CFGNode cfgNode, AbstractStackNode stackNode,
+      AbstractDerivationNode derivationNode);
+
+  public abstract void popnew(AbstractDerivations derivations, AbstractTasks tasks, int inputIndex, AbstractStackNode stackNode,
+      AbstractDerivationNode derivationNode);
 }

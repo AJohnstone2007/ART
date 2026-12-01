@@ -55,6 +55,7 @@ public class GLLBaseLineNew extends AbstractParser {
           queueProductionTasks(); // Create task descriptor for the start of each production - is this needed for BNF?
           continue nextTask;
         case NONTERMINAL:
+          Util.info("Call at input index " + inputIndex + " - " + cfgNode.toStringAsProduction());
           call(cfgNode);
           continue nextTask; // Abort this sequence - the call will have created a descriptor with the continuation
         case EPSILON:
@@ -85,6 +86,7 @@ public class GLLBaseLineNew extends AbstractParser {
           } // End of TWE set slice
           continue nextTask; // If we arrive here then no unsuppressed elements were found in the TWE set slice
         case END:
+          Util.info("End at input index " + inputIndex + " - " + cfgNode.toStringAsProduction());
           Util.fatal("Reached end node in old grammar representation which should never happen");
           break; // Actually unreachable, but Java does not know that
         default:
@@ -128,7 +130,7 @@ public class GLLBaseLineNew extends AbstractParser {
   }
 
   private void call(CFGNode cfgNode) {
-    var newStackNode = stacks.push(derivations, tasks, inputIndex, cfgNode, stackNode, derivationNode);
+    var newStackNode = stacks.pushnew(derivations, tasks, inputIndex, cfgNode, stackNode, derivationNode);
     for (CFGNode p = lexicalisations.cfgRules.elementToRulesNodeMap.get(cfgNode.cfgElement).alt; p != null; p = p.alt)
       tasks.queue(inputIndex, p.seq, newStackNode, null);
   }
@@ -142,7 +144,7 @@ public class GLLBaseLineNew extends AbstractParser {
       }
       return;
     }
-    stacks.pop(derivations, tasks, inputIndex, stackNode, derivationNode);
+    stacks.popnew(derivations, tasks, inputIndex, stackNode, derivationNode);
   }
 
   @Override

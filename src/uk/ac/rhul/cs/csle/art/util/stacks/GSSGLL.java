@@ -1,10 +1,12 @@
 package uk.ac.rhul.cs.csle.art.util.stacks;
 
+import java.io.PrintStream;
 import java.util.HashMap;
 import java.util.Map;
 
 import uk.ac.rhul.cs.csle.art.cfg.cfgRules.CFGNode;
 import uk.ac.rhul.cs.csle.art.cfg.cfgRules.CFGRules;
+import uk.ac.rhul.cs.csle.art.term.TermTraverserText;
 import uk.ac.rhul.cs.csle.art.util.derivations.AbstractDerivationNode;
 import uk.ac.rhul.cs.csle.art.util.derivations.AbstractDerivations;
 import uk.ac.rhul.cs.csle.art.util.statistics.Statistics;
@@ -78,8 +80,31 @@ public class GSSGLL extends AbstractStacks {
     return popCount;
   }
 
+  /// New versions
+
   @Override
-  public void toDot() {
-    new GSS2Dot(nodes, "gssV3.dot");
+  public AbstractStackNode pushnew(AbstractDerivations derivations, AbstractTasks tasks, int tokenIndex, CFGNode gn, AbstractStackNode stackNode,
+      AbstractDerivationNode derivationNode) {
+    GSSNode gssNode = find(gn, tokenIndex);
+    GSSEdge gssEdge = new GSSEdge(stackNode, derivationNode);
+    // Util.debug("Push with GSS edge labelled " + derivationNode);
+    if (!gssNode.edges.contains(gssEdge)) {
+      gssNode.edges.add(gssEdge);
+      for (PopSetElement rc : gssNode.pops) // Contingent pops
+        tasks.queue(rc.inputIndex, gn.seq, stackNode, derivations.extend(gn.seq, derivationNode, rc.derivationNode));
+    }
+    return gssNode;
+  }
+
+  @Override
+  public void popnew(AbstractDerivations derivations, AbstractTasks tasks, int tokenIndex, AbstractStackNode stackNode, AbstractDerivationNode derivationNode) {
+    stackNode.getPops().add(new PopSetElement(tokenIndex, derivationNode));
+    for (GSSEdge e : stackNode.getEdges())
+      tasks.queue(tokenIndex, stackNode.getGrammarNode(), e.dst, derivations.extend(stackNode.getGrammarNode(), e.derivationNode, derivationNode));
+  }
+
+  @Override
+  public void show(PrintStream outputStream, TermTraverserText outputTraverser, boolean indexed, boolean full, boolean indent, int depthLimit) {
+    new GSS2Dot(this, outputStream, outputTraverser, indexed, full, indent, depthLimit);
   }
 }
