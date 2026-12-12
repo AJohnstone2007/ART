@@ -44,7 +44,7 @@ public class ARTGLLRDT extends ARTTree {
   @Override
   public void printDot(PrintWriter printWriter) {
     printWriter.println("digraph \"" + label + "\" {\nnode[fontname=Helvetica fontsize=9 shape=box height = 0 width = 0 margin= 0.04]");
-    printWriter.println("graph[ordering=out]");
+    printWriter.println("graph[ordering=out ranksep=0.1]");
     printWriter.println("edge[arrowsize = 0.3]");
     this.printDotBody(this, printWriter);
     printWriter.print("\n}");

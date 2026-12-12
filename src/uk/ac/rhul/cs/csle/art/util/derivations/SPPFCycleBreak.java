@@ -438,7 +438,7 @@ class SPPFCycleBreak {
   boolean breakCyclesRelationTrace = false;
 
   public void sppfBreakCyclesRelation() {
-    Configuration c, cp;
+    Configuration c;
     sppfComputeCoreReachability(null); // computes sppf.cyclic (set of cyclic SPPF nodes)
     loadXPartitionsFromReachability(); // Load X from computed cyclic nodes as partitions xP and xS
 

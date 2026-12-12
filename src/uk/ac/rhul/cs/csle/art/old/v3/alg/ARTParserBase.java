@@ -409,7 +409,7 @@ public abstract class ARTParserBase {
   public void artRenderSPPF(String filename, int artRenderKind, ARTLexerV3 tweSet) {
     ARTText text = new ARTText(new ARTTextHandlerFile(filename));
     text.println("digraph \"Graph from GLL parser\"{");
-    text.println("graph[ordering=out]");
+    text.println("graph[ordering=out ranksep=0.1]");
     text.println("node[fontname=Helvetica fontsize=9 shape=box height=0 width=0 margin=0.04 color=gray]");
     text.println("edge[arrowsize=0.1 color=gray]");
     artWriteSPPF(text, artRenderKind, tweSet);
