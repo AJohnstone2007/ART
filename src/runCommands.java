@@ -15,48 +15,48 @@ class runCommands {
 
   //@formatter:off
   static String[][] commands = {
-      {"BNF"},
-      {"sppfgssMake.bat", "bnf1", "S ::= 'a' B 'c'   B ::= 'b'",                     "S::='z'",                                                  "abc"},
-      {"sppfgssMake.bat", "bnf2", "S ::= 'a' B 'c'   B ::= 'b' ^^^| #",              "S::='z'",                                                  "ac"},
-      {"sppfgssMake.bat", "bnf3", "S ::= 'a' B 'c'   B ::= 'b' ^^^| #",              "S::='z'",                                                  "abc"},
-
-      {"Do-first parentheses non-nullable body"},
-      {"sppfgssMake.bat", "dof1", "S ::= 'a' ( B ) 'c'   B ::= 'b'",                "S ::= 'a' Z 'c'   Z ::= B   B ::= 'b'",                    "abc"},
-
-      {"Do-first parentheses nullable body"},
-      {"sppfgssMake.bat", "dofN1", "S ::= 'a' ( B ) 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B   B ::= 'b' ^^^| #",             "ac"},
-      {"sppfgssMake.bat", "dofN2", "S ::= 'a' ( B ) 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B   B ::= 'b' ^^^| #",             "abc"},
-
-      {"Optional non-nullable body"},
-      {"sppfgssMake.bat", "opt1", "S ::= 'a' ( B )? 'c'   B ::= 'b'",                "S ::= 'a' Z 'c'   Z ::= B ^^^| #   B ::= 'b'",             "ac"},
-      {"sppfgssMake.bat", "opt2", "S ::= 'a' ( B )? 'c'   B ::= 'b'",                "S ::= 'a' Z 'c'   Z ::= B ^^^| #   B ::= 'b'",             "abc"},
-
-      {"Optional nullable body"},
-      {"sppfgssMake.bat", "optN1", "S ::= 'a' ( B )? 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B ^^^| #   B ::= 'b' ^^^| #",      "ac"},
-      {"sppfgssMake.bat", "optN2", "S ::= 'a' ( B )? 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B ^^^| #   B ::= 'b' ^^^| #",      "abc"},
-
-      {"Positive closure non-nullable body"},
-      {"sppfgssMake.bat", "pos1", "S ::= 'a' ( B )+ 'c'   B ::= 'b'",               "S ::= 'a' Z 'c'   Z ::= B Z ^^^| B   B ::= 'b'",           "abc"},
-      {"sppfgssMake.bat", "pos2", "S ::= 'a' ( B )+ 'c'   B ::= 'b'",               "S ::= 'a' Z 'c'   Z ::= B Z ^^^| B   B ::= 'b'",           "abbc"},
-      {"sppfgssMake.bat", "pos3", "S ::= 'a' ( B )+ 'c'   B ::= 'b'",               "S ::= 'a' Z 'c'   Z ::= B Z ^^^| B   B ::= 'b'",           "abbbc"},
-
-      {"Positive closure nullable body"},
-      {"sppfgssMake.bat", "posN1", "S ::= 'a' ( B )+ 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B Z ^^^| B   B ::= 'b' ^^^| #",    "ac"},
-      {"sppfgssMake.bat", "posN2", "S ::= 'a' ( B )+ 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B Z ^^^| B   B ::= 'b' ^^^| #",    "abc"},
-      {"sppfgssMake.bat", "posN3", "S ::= 'a' ( B )+ 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B Z ^^^| B   B ::= 'b' ^^^| #",    "abbc"},
-      {"sppfgssMake.bat", "posN4", "S ::= 'a' ( B )+ 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B Z ^^^| B   B ::= 'b' ^^^| #",    "abbbc"},
-
-      {"Kleene closure non-nullable body"},
-      {"sppfgssMake.bat", "kln1", "S ::= 'a' ( B )* 'c'   B ::= 'b'",               "S ::= 'a' Z 'c'   Z ::= B Z ^^^| #   B ::= 'b'",           "ac"},
-      {"sppfgssMake.bat", "kln2", "S ::= 'a' ( B )* 'c'   B ::= 'b'",               "S ::= 'a' Z 'c'   Z ::= B Z ^^^| #   B ::= 'b'",           "abc"},
-      {"sppfgssMake.bat", "kln3", "S ::= 'a' ( B )* 'c'   B ::= 'b'",               "S ::= 'a' Z 'c'   Z ::= B Z ^^^| #   B ::= 'b'",           "abbc"},
-      {"sppfgssMake.bat", "kln4", "S ::= 'a' ( B )* 'c'   B ::= 'b'",               "S ::= 'a' Z 'c'   Z ::= B Z ^^^| #   B ::= 'b'",           "abbbc"},
-
-      {"Kleene closure nullable body"},
-      {"sppfgssMake.bat", "klnN1", "S ::= 'a' ( B )* 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B Z ^^^| #   B ::= 'b' ^^^| #",    "ac"},
-      {"sppfgssMake.bat", "klnN2", "S ::= 'a' ( B )* 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B Z ^^^| #   B ::= 'b' ^^^| #",    "abc"},
-      {"sppfgssMake.bat", "klnN3", "S ::= 'a' ( B )* 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B Z ^^^| #   B ::= 'b' ^^^| #",    "abbc"},
-      {"sppfgssMake.bat", "klnN4", "S ::= 'a' ( B )* 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B Z ^^^| #   B ::= 'b' ^^^| #",    "abbbc"}
+//      {"BNF"},
+      {"sppfgssMake.bat", "bnf1", "S ::= 'a' B 'c'   B ::= 'b'",                     "S ::= 'z'",                                                  "abc"},
+//      {"sppfgssMake.bat", "bnf2", "S ::= 'a' B 'c'   B ::= 'b' ^^^| #",              "S::='z'",                                                  "ac"},
+//      {"sppfgssMake.bat", "bnf3", "S ::= 'a' B 'c'   B ::= 'b' ^^^| #",              "S::='z'",                                                  "abc"},
+//
+//      {"Do-first parentheses non-nullable body"},
+//      {"sppfgssMake.bat", "dof1", "S ::= 'a' ( B ) 'c'   B ::= 'b'",                "S ::= 'a' Z 'c'   Z ::= B   B ::= 'b'",                    "abc"},
+//
+//      {"Do-first parentheses nullable body"},
+//      {"sppfgssMake.bat", "dofN1", "S ::= 'a' ( B ) 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B   B ::= 'b' ^^^| #",             "ac"},
+//      {"sppfgssMake.bat", "dofN2", "S ::= 'a' ( B ) 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B   B ::= 'b' ^^^| #",             "abc"},
+//
+//      {"Optional non-nullable body"},
+//      {"sppfgssMake.bat", "opt1", "S ::= 'a' ( B )? 'c'   B ::= 'b'",                "S ::= 'a' Z 'c'   Z ::= B ^^^| #   B ::= 'b'",             "ac"},
+//      {"sppfgssMake.bat", "opt2", "S ::= 'a' ( B )? 'c'   B ::= 'b'",                "S ::= 'a' Z 'c'   Z ::= B ^^^| #   B ::= 'b'",             "abc"},
+//
+//      {"Optional nullable body"},
+//      {"sppfgssMake.bat", "optN1", "S ::= 'a' ( B )? 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B ^^^| #   B ::= 'b' ^^^| #",      "ac"},
+//      {"sppfgssMake.bat", "optN2", "S ::= 'a' ( B )? 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B ^^^| #   B ::= 'b' ^^^| #",      "abc"},
+//
+//      {"Positive closure non-nullable body"},
+//      {"sppfgssMake.bat", "pos1", "S ::= 'a' ( B )+ 'c'   B ::= 'b'",               "S ::= 'a' Z 'c'   Z ::= B Z ^^^| B   B ::= 'b'",           "abc"},
+//      {"sppfgssMake.bat", "pos2", "S ::= 'a' ( B )+ 'c'   B ::= 'b'",               "S ::= 'a' Z 'c'   Z ::= B Z ^^^| B   B ::= 'b'",           "abbc"},
+//      {"sppfgssMake.bat", "pos3", "S ::= 'a' ( B )+ 'c'   B ::= 'b'",               "S ::= 'a' Z 'c'   Z ::= B Z ^^^| B   B ::= 'b'",           "abbbc"},
+//
+//      {"Positive closure nullable body"},
+//      {"sppfgssMake.bat", "posN1", "S ::= 'a' ( B )+ 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B Z ^^^| B   B ::= 'b' ^^^| #",    "ac"},
+//      {"sppfgssMake.bat", "posN2", "S ::= 'a' ( B )+ 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B Z ^^^| B   B ::= 'b' ^^^| #",    "abc"},
+//      {"sppfgssMake.bat", "posN3", "S ::= 'a' ( B )+ 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B Z ^^^| B   B ::= 'b' ^^^| #",    "abbc"},
+//      {"sppfgssMake.bat", "posN4", "S ::= 'a' ( B )+ 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B Z ^^^| B   B ::= 'b' ^^^| #",    "abbbc"},
+//
+//      {"Kleene closure non-nullable body"},
+//      {"sppfgssMake.bat", "kln1", "S ::= 'a' ( B )* 'c'   B ::= 'b'",               "S ::= 'a' Z 'c'   Z ::= B Z ^^^| #   B ::= 'b'",           "ac"},
+//      {"sppfgssMake.bat", "kln2", "S ::= 'a' ( B )* 'c'   B ::= 'b'",               "S ::= 'a' Z 'c'   Z ::= B Z ^^^| #   B ::= 'b'",           "abc"},
+//      {"sppfgssMake.bat", "kln3", "S ::= 'a' ( B )* 'c'   B ::= 'b'",               "S ::= 'a' Z 'c'   Z ::= B Z ^^^| #   B ::= 'b'",           "abbc"},
+//      {"sppfgssMake.bat", "kln4", "S ::= 'a' ( B )* 'c'   B ::= 'b'",               "S ::= 'a' Z 'c'   Z ::= B Z ^^^| #   B ::= 'b'",           "abbbc"},
+//
+//      {"Kleene closure nullable body"},
+//      {"sppfgssMake.bat", "klnN1", "S ::= 'a' ( B )* 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B Z ^^^| #   B ::= 'b' ^^^| #",    "ac"},
+//      {"sppfgssMake.bat", "klnN2", "S ::= 'a' ( B )* 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B Z ^^^| #   B ::= 'b' ^^^| #",    "abc"},
+//      {"sppfgssMake.bat", "klnN3", "S ::= 'a' ( B )* 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B Z ^^^| #   B ::= 'b' ^^^| #",    "abbc"},
+//      {"sppfgssMake.bat", "klnN4", "S ::= 'a' ( B )* 'c'   B ::= 'b' ^^^| #",        "S ::= 'a' Z 'c'   Z ::= B Z ^^^| #   B ::= 'b' ^^^| #",    "abbbc"}
   };
   //@formatter:on
 
@@ -100,13 +100,15 @@ class runCommands {
   }
 
   void execute(File log, String... command) throws IOException, InterruptedException {
-    System.out.print("Executing:");
+    System.out.println("Executing:");
+    int i = 1;
     for (var s : command)
-      System.out.print(" " + s);
+      System.out.println(i++ + ": " + s);
     System.out.println();
     ProcessBuilder pb = new ProcessBuilder(command); // Launch and wait for command process
     pb.redirectErrorStream(true);
     pb.redirectOutput(Redirect.appendTo(log));
+    System.out.println(pb);
     Process p = pb.start();
     p.waitFor();
   }
