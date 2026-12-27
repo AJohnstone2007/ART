@@ -14,9 +14,9 @@ import uk.ac.rhul.cs.csle.art.term.mesh.generators.Pyramid;
 
 public class AleroJavaSandbox {
   public AleroJavaSandbox() throws Exception {
-    csgTest();
+    // csgTest();
     // new TriangleExperiments();
-    // new PrintonOnSea().createWorld();
+    new PrintonOnSea().createWorld();
   }
 
   private void csgTest() {

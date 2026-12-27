@@ -157,7 +157,7 @@ public class ScriptInterpreter {
   }
 
   /* 5. Normalisation ****************************************************************************/
-  private void normaliseAll() {
+  public void normaliseAll() {
     currentCFGRules.normalise();
     currentChooseRules.normalise();
     currentTRRules.normalise();

@@ -16,6 +16,7 @@ public class LexerBaseLine extends AbstractLexer {
 
   @Override
   public AbstractLexicalisations lex(String userString, CFGRules cfgRules) {
+    // Util.debug(cfgRules.elementToRulesNodeMap.toString());
     inputString = userString + "\0";
     inputAsCharArray = inputString.toCharArray();
     lexicalisations = new TWESet(inputString, cfgRules);
