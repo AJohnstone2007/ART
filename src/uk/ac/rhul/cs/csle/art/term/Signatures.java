@@ -6,7 +6,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
-import uk.ac.rhul.cs.csle.art.script.ScriptInterpreter;
 import uk.ac.rhul.cs.csle.art.util.DisplayInterface;
 import uk.ac.rhul.cs.csle.art.util.Util;
 
@@ -27,10 +26,10 @@ public class Signatures implements DisplayInterface {
   }
 
   public void buildSignature(int term) {
-    int relation = ScriptInterpreter.iTerms.subterm(term, 1); // Modified 27/2/26 to retain trRelation nonterminal
-    int constructorIndex = ScriptInterpreter.iTerms.termSymbolStringIndex((ScriptInterpreter.iTerms.subterm(term, 0)));
-    Util.debug("Building signature " + ScriptInterpreter.iTerms.toString(term) + "\nwith relation " + ScriptInterpreter.iTerms.toString(relation)
-        + "\nand constructor " + ScriptInterpreter.iTerms.getString(constructorIndex));
+    int relation = ITerms.instance.subterm(term, 1); // Modified 27/2/26 to retain trRelation nonterminal
+    int constructorIndex = ITerms.instance.termSymbolStringIndex((ITerms.instance.subterm(term, 0)));
+    Util.debug("Building signature " + ITerms.instance.toString(term) + "\nwith relation " + ITerms.instance.toString(relation) + "\nand constructor "
+        + ITerms.instance.getString(constructorIndex));
     if (signatures.get(relation) == null) signatures.put(relation, new LinkedHashMap<>());
     Map<Integer, List<Integer>> map = signatures.get(relation);
     if (map.get(constructorIndex) == null) map.put(constructorIndex, new LinkedList<>());
@@ -43,6 +42,6 @@ public class Signatures implements DisplayInterface {
     for (var rel : signatures.keySet())
       for (var constructor : signatures.get(rel).keySet())
         for (var s : signatures.get(rel).get(constructor))
-          outputStream.println(ScriptInterpreter.iTerms.toString(s, outputTraverser, indent, depthLimit));
+          outputStream.println(ITerms.instance.toString(s, outputTraverser, indent, depthLimit));
   }
 }

@@ -8,6 +8,7 @@ import uk.ac.rhul.cs.csle.art.cfg.cfgRules.CFGElement;
 import uk.ac.rhul.cs.csle.art.cfg.cfgRules.CFGElementKind;
 import uk.ac.rhul.cs.csle.art.cfg.cfgRules.CFGNode;
 import uk.ac.rhul.cs.csle.art.script.ScriptInterpreter;
+import uk.ac.rhul.cs.csle.art.term.ITerms;
 import uk.ac.rhul.cs.csle.art.term.TermTraverserText;
 import uk.ac.rhul.cs.csle.art.util.DisplayInterface;
 import uk.ac.rhul.cs.csle.art.util.Util;
@@ -16,6 +17,7 @@ import uk.ac.rhul.cs.csle.art.util.relation.Relation;
 public class ChooseRules implements DisplayInterface {
   private final Set<Integer> lexicalTerms;
   private final Set<Integer> derivationChooseTerms;
+  private final ScriptInterpreter scriptInterpreter;
   private boolean dirty = true;
 
   private final Relation<CFGElement, CFGElement> lexicalHigher = new Relation<>();
@@ -29,12 +31,14 @@ public class ChooseRules implements DisplayInterface {
     super();
     lexicalTerms = new HashSet<>(payload.lexicalTerms);
     derivationChooseTerms = new HashSet<>(payload.derivationChooseTerms);
+    scriptInterpreter = payload.scriptInterpreter;
   }
 
-  public ChooseRules() {
+  public ChooseRules(ScriptInterpreter scriptInterpreter) {
     super();
     lexicalTerms = new HashSet<>();
     derivationChooseTerms = new HashSet<>();
+    this.scriptInterpreter = scriptInterpreter;
   }
 
   public void addDerivationChooseRule(int term) {
@@ -53,13 +57,13 @@ public class ChooseRules implements DisplayInterface {
     if (!dirty) return;
 
     for (int term : derivationChooseTerms) {
-      // Util.debug("Choose derivation rule : " + ScriptInterpreter.iTerms.toRawString(term));
-      CFGNode lhs = locateCFGNode(ScriptInterpreter.iTerms.subterm(term, 0)), rhs = locateCFGNode(ScriptInterpreter.iTerms.subterm(term, 2));
+      // Util.debug("Choose derivation rule : " + ITerms.instance.toRawString(term));
+      CFGNode lhs = locateCFGNode(ITerms.instance.subterm(term, 0)), rhs = locateCFGNode(ITerms.instance.subterm(term, 2));
       if (lhs == null || rhs == null) {
-        Util.warning("No matching CFG rule found in derivation choose rule " + ScriptInterpreter.iTerms.toString(term));
+        Util.warning("No matching CFG rule found in derivation choose rule " + ITerms.instance.toString(term));
         continue;
       }
-      var op = ScriptInterpreter.iTerms.termSymbolString(ScriptInterpreter.iTerms.subterm(term, 1));
+      var op = ITerms.instance.termSymbolString(ITerms.instance.subterm(term, 1));
       switch (op) {
       case "chooseHigher":
         derivationHigher.add(lhs, rhs);
@@ -79,11 +83,11 @@ public class ChooseRules implements DisplayInterface {
     }
 
     for (int term : lexicalTerms) {
-      // Util.debug("Choose lexical rule : " + ScriptInterpreter.iTerms.toRawString(term));
+      // Util.debug("Choose lexical rule : " + ITerms.instance.toRawString(term));
       Set<CFGElement> lhs = new HashSet<>(), rhs = new HashSet<>();
-      buildLexicalChooseSet(lhs, ScriptInterpreter.iTerms.subterm(term, 0));
-      buildLexicalChooseSet(rhs, ScriptInterpreter.iTerms.subterm(term, 2));
-      var op = ScriptInterpreter.iTerms.termSymbolString(ScriptInterpreter.iTerms.subterm(term, 1));
+      buildLexicalChooseSet(lhs, ITerms.instance.subterm(term, 0));
+      buildLexicalChooseSet(rhs, ITerms.instance.subterm(term, 2));
+      var op = ITerms.instance.termSymbolString(ITerms.instance.subterm(term, 1));
       switch (op) {
       case "chooseHigher":
         lexicalHigher.addAllAll(lhs, rhs);
@@ -108,20 +112,20 @@ public class ChooseRules implements DisplayInterface {
   }
 
   private CFGNode locateCFGNode(int term) {
-    int arity = ScriptInterpreter.iTerms.termArity(term);
+    int arity = ITerms.instance.termArity(term);
 
     // Check for multiple dots
     int dotCount = 0;
     for (int i = 0; i < arity; i++)
-      if (ScriptInterpreter.iTerms.termSymbolString(ScriptInterpreter.iTerms.subterm(term, i)).equals(".")) dotCount++;
-    if (dotCount > 1) Util.fatal("Choose rule subterm has multiple dots " + ScriptInterpreter.iTerms.toString(term));
+      if (ITerms.instance.termSymbolString(ITerms.instance.subterm(term, i)).equals(".")) dotCount++;
+    if (dotCount > 1) Util.fatal("Choose rule subterm has multiple dots " + ITerms.instance.toString(term));
 
-    CFGElement lhs = ScriptInterpreter.findCFGElement(ScriptInterpreter.iTerms.subterm(term, 0));
+    CFGElement lhs = scriptInterpreter.findCFGElement(ITerms.instance.subterm(term, 0));
     CFGNode altNode = ScriptInterpreter.currentCFGRules.elementToRulesNodeMap.get(lhs);
     if (altNode == null) return null; // No lhs nonterminal
 
     for (altNode = altNode.alt; altNode != null; altNode = altNode.alt) { // Check each production
-      // Util.debug("Testing choose rule term " + ScriptInterpreter.iTerms.toString(term) + " against production " + altNode.toStringAsProduction());
+      // Util.debug("Testing choose rule term " + ITerms.instance.toString(term) + " against production " + altNode.toStringAsProduction());
 
       int subTerm = 1;
       CFGNode ret = null;
@@ -130,7 +134,7 @@ public class ChooseRules implements DisplayInterface {
       while (true) {
         if (seqNode.cfgElement.cfgKind == CFGElementKind.END && ret == null) ret = seqNode;
 
-        if (subTerm < arity && ScriptInterpreter.iTerms.termSymbolString(ScriptInterpreter.iTerms.subterm(term, subTerm)).equals(".")) {
+        if (subTerm < arity && ITerms.instance.termSymbolString(ITerms.instance.subterm(term, subTerm)).equals(".")) {
           ret = seqNode;
           // Skip the dot
           subTerm++;
@@ -140,18 +144,18 @@ public class ChooseRules implements DisplayInterface {
           break;
 
         // We have not exhausted either the term or the production, so test for match
-        if (seqNode.cfgElement != ScriptInterpreter.findCFGElement(ScriptInterpreter.iTerms.subterm(term, subTerm))) break; // Mismatch
+        if (seqNode.cfgElement != scriptInterpreter.findCFGElement(ITerms.instance.subterm(term, subTerm))) break; // Mismatch
 
         seqNode = seqNode.seq;
         subTerm++;
       }
 
       if (seqNode.cfgElement.cfgKind == CFGElementKind.END && subTerm == arity) {
-        // Util.debug("Choose term " + ScriptInterpreter.iTerms.toString(term) + " matched to " + ret.toStringAsProduction());
+        // Util.debug("Choose term " + ITerms.instance.toString(term) + " matched to " + ret.toStringAsProduction());
         return ret;
       }
     }
-    if (altNode == null) Util.warning("No matching production found for derivation chooser " + ScriptInterpreter.iTerms.toString(term));
+    if (altNode == null) Util.warning("No matching production found for derivation chooser " + ITerms.instance.toString(term));
     return null;
   }
 
@@ -204,10 +208,10 @@ public class ChooseRules implements DisplayInterface {
   }
 
   void buildLexicalChooseSet(Set<CFGElement> set, int term) {
-    int firstChild = ScriptInterpreter.iTerms.subterm(term, 0);
-    if (ScriptInterpreter.iTerms.termSymbolString(firstChild).equals("chooseSet")) {
+    int firstChild = ITerms.instance.subterm(term, 0);
+    if (ITerms.instance.termSymbolString(firstChild).equals("chooseSet")) {
       Set<CFGElementKind> collectKinds = new HashSet<>();
-      String chooseSetName = ScriptInterpreter.iTerms.termSymbolString(ScriptInterpreter.iTerms.subterm(firstChild, 0));
+      String chooseSetName = ITerms.instance.termSymbolString(ITerms.instance.subterm(firstChild, 0));
       switch (chooseSetName) {
       case "anyCharacterTerminal":
         collectKinds.add(CFGElementKind.TERM_CH);
@@ -238,10 +242,10 @@ public class ChooseRules implements DisplayInterface {
       for (var e : ScriptInterpreter.currentCFGRules.elementsAsArray())
         if (collectKinds.contains(e.cfgKind)) set.add(e);
     } else
-      set.add(ScriptInterpreter.findCFGElement(firstChild)); // First element is implicit add
-    for (int i = 1; i < ScriptInterpreter.iTerms.termArity(term); i++) {
-      CFGElement element = ScriptInterpreter.findCFGElement(ScriptInterpreter.iTerms.subterm(term, i, 0));
-      if (ScriptInterpreter.iTerms.termSymbolString(ScriptInterpreter.iTerms.subterm(term, i)).equals("chooseAdd"))
+      set.add(scriptInterpreter.findCFGElement(firstChild)); // First element is implicit add
+    for (int i = 1; i < ITerms.instance.termArity(term); i++) {
+      CFGElement element = scriptInterpreter.findCFGElement(ITerms.instance.subterm(term, i, 0));
+      if (ITerms.instance.termSymbolString(ITerms.instance.subterm(term, i)).equals("chooseAdd"))
         set.add(element);
       else
         set.remove(element);

@@ -48,7 +48,6 @@ public class Alero extends Application {
   private static Stage graphicsStage;
   private static EditorWithConsoleWindow tw;
   private static GraphicsWindow gw;
-  public static ITerms iTerms = new ITerms();
   public boolean recording = true;
   public static AleroMesh currentMesh = null;
   private static File workingDirectory = new File(System.getProperty("user.home"));
@@ -395,7 +394,7 @@ public class Alero extends Application {
     if (aleroLexer.lexicalisations.valid()) {
       aleroParser.parse(aleroLexer.lexicalisations);
       int derivation = aleroParser.derivations.derivationAsTerm();
-      console(iTerms.toRawString(derivation));
+      console(ITerms.instance.toRawString(derivation));
     }
     try {
       gw.meshGroup.getChildren().clear();

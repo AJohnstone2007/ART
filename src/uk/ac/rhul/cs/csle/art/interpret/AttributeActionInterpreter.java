@@ -3,7 +3,7 @@ package uk.ac.rhul.cs.csle.art.interpret;
 import uk.ac.rhul.cs.csle.art.cfg.AbstractParser;
 import uk.ac.rhul.cs.csle.art.cfg.cfgRules.CFGElementKind;
 import uk.ac.rhul.cs.csle.art.cfg.cfgRules.CFGNode;
-import uk.ac.rhul.cs.csle.art.script.ScriptInterpreter;
+import uk.ac.rhul.cs.csle.art.term.ITerms;
 import uk.ac.rhul.cs.csle.art.util.Util;
 
 public class AttributeActionInterpreter extends AbstractInterpreter {
@@ -23,14 +23,14 @@ public class AttributeActionInterpreter extends AbstractInterpreter {
   }
 
   private int intFromTermSymbol(int term) {
-    return Integer.parseInt(ScriptInterpreter.iTerms.termSymbolString(term));
+    return Integer.parseInt(ITerms.instance.termSymbolString(term));
   }
 
   @Override
   public void interpret(AbstractParser parser) {
     this.parser = parser;
     int interpreterTerm = parser.derivations.derivationAsInterpeterTerm(false);
-    // ScriptInterpreter.iTerms.toDot(interpreterTerm, "interpreterTerm.dot");
+    // ITerms.instance.toDot(interpreterTerm, "interpreterTerm.dot");
 
     var root = artActions.init(this, interpreterTerm);
     interpret(root);
@@ -40,7 +40,7 @@ public class AttributeActionInterpreter extends AbstractInterpreter {
   public void interpret(AbstractAttributeBlock attributes) {
     if (attributes == null) Util.fatal("Invalid ARTGeneratedActions - debug, regenerate and recompile");
     CFGNode altNode = parser.lexicalisations.cfgRules.numberToRulesNodeMap.get(intFromTermSymbol(attributes.term));
-    var children = ScriptInterpreter.iTerms.termChildren(attributes.term);
+    var children = ITerms.instance.termChildren(attributes.term);
     // Util.info("Interpreting production " + altNode.toStringAsProduction() + " with " + children.length + "children");
     int childNumber = 0;
 
@@ -55,7 +55,7 @@ public class AttributeActionInterpreter extends AbstractInterpreter {
         if (!node.delayed) interpret(attributes.getAttributes(node.num));
         break;
       case TERM_CS, TERM_CI, TERM_CH, TERM_BI:
-        String[] labelElements = ScriptInterpreter.iTerms.termSymbolString(children[childNumber]).split(",");
+        String[] labelElements = ITerms.instance.termSymbolString(children[childNumber]).split(",");
 
         lexeme = parser.lexicalisations.lexeme(node.cfgElement, Integer.parseInt(labelElements[1]), Integer.parseInt(labelElements[2]));
         break;

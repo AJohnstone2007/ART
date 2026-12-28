@@ -3,7 +3,6 @@ package uk.ac.rhul.cs.csle.art.term;
 import java.util.HashMap;
 import java.util.Map;
 
-import uk.ac.rhul.cs.csle.art.script.ScriptInterpreter;
 import uk.ac.rhul.cs.csle.art.util.Util;
 
 /* This extension to TermTraverser adds text specific functions that allow a traverser to build a String rendering of a term, taking into account aliases
@@ -16,7 +15,7 @@ public class TermTraverserText extends TermTraverser {
   private int depthLimit;
   private boolean indent;
 
-  public TermTraverserText(ITerms iTerms, String name) {
+  public TermTraverserText(String name) {
     super(name);
     globalAliases = new HashMap<>();
     sb = new StringBuilder();
@@ -52,15 +51,15 @@ public class TermTraverserText extends TermTraverser {
   }
 
   public void addGlobalAlias(String key, String value) {
-    addGlobalAlias(ScriptInterpreter.iTerms.findString(key), ScriptInterpreter.iTerms.findString(value));
+    addGlobalAlias(ITerms.instance.findString(key), ITerms.instance.findString(value));
   }
 
   public int childSymbolIndex(int root, int childNumber) {
-    return ScriptInterpreter.iTerms.termChildren(root)[childNumber];
+    return ITerms.instance.termChildren(root)[childNumber];
   }
 
   public String childSymbolString(int root, int childNumber) {
-    return ScriptInterpreter.iTerms.termSymbolString(childSymbolIndex(root, childNumber));
+    return ITerms.instance.termSymbolString(childSymbolIndex(root, childNumber));
   }
 
   // public String childStrippedSymbolString(int root, int childNumber) {
@@ -73,7 +72,7 @@ public class TermTraverserText extends TermTraverser {
   }
 
   public void appendAlias(String prefix, int stringIndex, String postfix) {
-    sb.append(prefix + Util.escapeString(ScriptInterpreter.iTerms.getString(aliasLookup(stringIndex)), false) + postfix);
+    sb.append(prefix + Util.escapeString(ITerms.instance.getString(aliasLookup(stringIndex)), false) + postfix);
     // Util.debug("appendAlias: sb = " + sb);
   }
 
@@ -99,17 +98,17 @@ public class TermTraverserText extends TermTraverser {
   }
 
   public void traverse(int termIndex, int depth) {
-    // Util.info("Text traverser at term " + termIndex + " labeled " + ScriptInterpreter.iTerms.termSymbolStringIndex(termIndex) + ":"
-    // + ScriptInterpreter.iTerms.termSymbolString(termIndex) + "$" + " and string " + sb);
+    // Util.info("Text traverser at term " + termIndex + " labeled " + ITerms.instance.termSymbolStringIndex(termIndex) + ":"
+    // + ITerms.instance.termSymbolString(termIndex) + "$" + " and string " + sb);
     if (indent) {
       sb.append("\n");
       for (int i = 0; i < depth; i++)
         sb.append(" ");
     }
     perform(opsPreorder, termIndex);
-    int[] children = ScriptInterpreter.iTerms.termChildren(termIndex);
+    int[] children = ITerms.instance.termChildren(termIndex);
     int length = children.length;
-    if (!breakSet.contains(ScriptInterpreter.iTerms.termSymbolStringIndex(termIndex))) {
+    if (!breakSet.contains(ITerms.instance.termSymbolStringIndex(termIndex))) {
       for (int childNumber = 0; childNumber < length; childNumber++) {
 
         if (depthLimit >= 0 && depth >= depthLimit)

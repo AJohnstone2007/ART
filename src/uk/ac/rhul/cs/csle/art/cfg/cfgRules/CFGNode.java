@@ -3,7 +3,7 @@ package uk.ac.rhul.cs.csle.art.cfg.cfgRules;
 import java.util.Set;
 import java.util.TreeSet;
 
-import uk.ac.rhul.cs.csle.art.script.ScriptInterpreter;
+import uk.ac.rhul.cs.csle.art.term.ITerms;
 import uk.ac.rhul.cs.csle.art.util.Util;
 
 /*
@@ -135,7 +135,7 @@ public class CFGNode implements Comparable<Object> {
       ret = "???";
       break;
     }
-    if (actionAsTerm != 0) ret += Util.escapeString(ScriptInterpreter.iTerms.toString(actionAsTerm), false);
+    if (actionAsTerm != 0) ret += Util.escapeString(ITerms.instance.toString(actionAsTerm), false);
 
     return ret;
   }
@@ -205,12 +205,12 @@ public class CFGNode implements Comparable<Object> {
 
   private void toStringActionsRec(StringBuilder sb, int actionAsTerm) {
     if (actionAsTerm == 0) return;
-    if (ScriptInterpreter.iTerms.hasSymbol(actionAsTerm, "cfgNative")) {
-      sb.append(ScriptInterpreter.iTerms.termSymbolString(ScriptInterpreter.iTerms.subterm(actionAsTerm, 0)));
+    if (ITerms.instance.hasSymbol(actionAsTerm, "cfgNative")) {
+      sb.append(ITerms.instance.termSymbolString(ITerms.instance.subterm(actionAsTerm, 0)));
       return;
     }
-    for (int i = 0; i < ScriptInterpreter.iTerms.termArity(actionAsTerm); i++)
-      toStringActionsRec(sb, ScriptInterpreter.iTerms.termChildren(actionAsTerm)[i]);
+    for (int i = 0; i < ITerms.instance.termArity(actionAsTerm); i++)
+      toStringActionsRec(sb, ITerms.instance.termChildren(actionAsTerm)[i]);
   }
 
   @Override

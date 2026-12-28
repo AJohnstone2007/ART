@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import uk.ac.rhul.cs.csle.art.script.ScriptInterpreter;
 import uk.ac.rhul.cs.csle.art.util.DisplayInterface;
 import uk.ac.rhul.cs.csle.art.util.Util;
 
@@ -43,29 +42,28 @@ public class TRRules implements DisplayInterface {
   }
 
   public void addTerminal(int relation, int terminal) {
-    // Util.debug("Adding terminal " + ScriptInterpreter.iTerms.toRawString(terminal) + " in relation " + ScriptInterpreter.iTerms.toRawString(relation));
+    // Util.debug("Adding terminal " + ITerms.instance.toRawString(terminal) + " in relation " + ITerms.instance.toRawString(relation));
     if (rewriteTerminals.get(relation) == null) rewriteTerminals.put(relation, new HashSet<>());
     rewriteTerminals.get(relation).add(terminal);
   }
 
   public void modifyConfiguration(int term) {
-    if (!ScriptInterpreter.iTerms.hasSymbol(term, "!configuration"))
-      Util.fatal("Unexpected term passed to TRRules.modifyConfiguration " + ScriptInterpreter.iTerms.toString(term));
+    if (!ITerms.instance.hasSymbol(term, "!configuration"))
+      Util.fatal("Unexpected term passed to TRRules.modifyConfiguration " + ITerms.instance.toString(term));
 
-    // Util.debug("Processing !configuration on " + ScriptInterpreter.iTerms.toString(term));
-    int relation = ScriptInterpreter.iTerms.subterm(term, 0);
-    int configurationElements = ScriptInterpreter.iTerms.subterm(term, 1);
+    // Util.debug("Processing !configuration on " + ITerms.instance.toString(term));
+    int relation = ITerms.instance.subterm(term, 0);
+    int configurationElements = ITerms.instance.subterm(term, 1);
     if (configurationMap.get(relation) == null) configurationMap.put(relation, new LinkedHashMap<>());
     var relationConfigurationMap = configurationMap.get(relation);
-    for (int i = 0; i < ScriptInterpreter.iTerms.termArity(configurationElements); i++)
-      relationConfigurationMap.put(ScriptInterpreter.iTerms.subterm(configurationElements, i, 0),
-          ScriptInterpreter.iTerms.subterm(configurationElements, i, 1));
+    for (int i = 0; i < ITerms.instance.termArity(configurationElements); i++)
+      relationConfigurationMap.put(ITerms.instance.subterm(configurationElements, i, 0), ITerms.instance.subterm(configurationElements, i, 1));
     // Util.debug("Updated configuration map to: ");
     // for (var r : configurationMap.keySet()) {
-    // Util.debug(ScriptInterpreter.iTerms.toRawString(r));
+    // Util.debug(ITerms.instance.toRawString(r));
     // Map<Integer, Integer> relationConfigurationElements = configurationMap.get(r);
     // for (var e : relationConfigurationElements.keySet())
-    // Util.debug(" " + ScriptInterpreter.iTerms.toRawString(e) + ":" + ScriptInterpreter.iTerms.toRawString(relationConfigurationElements.get(e)));
+    // Util.debug(" " + ITerms.instance.toRawString(e) + ":" + ITerms.instance.toRawString(relationConfigurationElements.get(e)));
     // Util.debug("End of updated configuration map");
     // }
 
@@ -77,56 +75,56 @@ public class TRRules implements DisplayInterface {
    *
    */
   public int unelideConfiguration(int term, int relation, boolean useType) {
-    // Util.debug("Uneliding: term before unelision is " + ScriptInterpreter.iTerms.toRawString(term));
-    if (ScriptInterpreter.iTerms.hasSymbol(term, "trTuple") || ScriptInterpreter.iTerms.hasSymbol(term, "trTopTuple")) {
+    // Util.debug("Uneliding: term before unelision is " + ITerms.instance.toRawString(term));
+    if (ITerms.instance.hasSymbol(term, "trTuple") || ITerms.instance.hasSymbol(term, "trTopTuple")) {
       // Util.debug("Already tupled; returning");
       return term;
     }
     if (configurationMap.get(relation) == null) {
-      Util.warning("Uneliding against relation " + ScriptInterpreter.iTerms.toRawString(relation) + " but no corresponding !configuration; skipping");
-      return ScriptInterpreter.iTerms.findTerm("trTopTuple", term); // normalise to derivation terms for non-tupled rules
+      Util.warning("Uneliding against relation " + ITerms.instance.toRawString(relation) + " but no corresponding !configuration; skipping");
+      return ITerms.instance.findTerm("trTopTuple", term); // normalise to derivation terms for non-tupled rules
     }
-    // Util.debug("Uneliding against relation " + ScriptInterpreter.iTerms.toRawString(relation) + " " + ScriptInterpreter.iTerms.toRawString(term));
-    int theta = ScriptInterpreter.iTerms.subterm(term);
+    // Util.debug("Uneliding against relation " + ITerms.instance.toRawString(relation) + " " + ITerms.instance.toRawString(term));
+    int theta = ITerms.instance.subterm(term);
     Map<Integer, Integer> relationConfigurationElements = new LinkedHashMap<>(configurationMap.get(relation));
     // Util.debug("Uneliding map is:");
     // for (var e : relationConfigurationElements.keySet())
-    // Util.debug(ScriptInterpreter.iTerms.toRawString(e) + " |-> " + ScriptInterpreter.iTerms.toRawString(relationConfigurationElements.get(e)));
+    // Util.debug(ITerms.instance.toRawString(e) + " |-> " + ITerms.instance.toRawString(relationConfigurationElements.get(e)));
     // Util.debug("End of uneliding map");
 
     // Now reconstitute the term, extracting field names from the map
     LinkedList<Integer> list = new LinkedList<>();
     list.add(theta);
     for (var e : relationConfigurationElements.keySet()) {
-      switch (ScriptInterpreter.iTerms.termSymbolString(e)) {
+      switch (ITerms.instance.termSymbolString(e)) {
       case "__int32":
-        list.add(ScriptInterpreter.iTerms.findTerm(0));
+        list.add(ITerms.instance.findTerm(0));
         break;
       }
       list.add(relationConfigurationElements.get(e));
     }
 
-    int ret = ScriptInterpreter.iTerms.findTerm("trTuple", list);
-    // Util.debug("Unelided term: " + ScriptInterpreter.iTerms.toRawString(ret));
+    int ret = ITerms.instance.findTerm("trTuple", list);
+    // Util.debug("Unelided term: " + ITerms.instance.toRawString(ret));
 
-    // Util.debug("Uneliding: term after unelision is " + ScriptInterpreter.iTerms.toRawString(ret));
+    // Util.debug("Uneliding: term after unelision is " + ITerms.instance.toRawString(ret));
     return ret;
   }
 
   public void buildTRRule(int term) {
     // Util.debug("Processing trRule: " + ScriptTermInterpreter.iTerms.toString(term));
-    int relation = ScriptInterpreter.iTerms.subterm(term, 1, 1, 1); // Modified 27/2/26 to retain trRelation nonterminal
-    int constructorIndex = ScriptInterpreter.iTerms.termSymbolStringIndex((ScriptInterpreter.iTerms.subterm(term, 1, 1, 0, 0)));
-    // Util.debug("Building TR rule " + ScriptInterpreter.iTerms.toString(term) + "\nwith relation " + ScriptInterpreter.iTerms.toString(relation)
-    // + "\nand constructor " + ScriptInterpreter.iTerms.getString(constructorIndex));
+    int relation = ITerms.instance.subterm(term, 1, 1, 1); // Modified 27/2/26 to retain trRelation nonterminal
+    int constructorIndex = ITerms.instance.termSymbolStringIndex((ITerms.instance.subterm(term, 1, 1, 0, 0)));
+    // Util.debug("Building TR rule " + ITerms.instance.toString(term) + "\nwith relation " + ITerms.instance.toString(relation)
+    // + "\nand constructor " + ITerms.instance.getString(constructorIndex));
     if (trScriptRules.get(relation) == null) trScriptRules.put(relation, new LinkedHashMap<>());
     Map<Integer, List<Integer>> map = trScriptRules.get(relation);
     if (map.get(constructorIndex) == null) map.put(constructorIndex, new LinkedList<>());
     map.get(constructorIndex).add(term);
-    // Util.debug("Added rewrite rule " + ScriptInterpreter.iTerms.toRawString(term));
+    // Util.debug("Added rewrite rule " + ITerms.instance.toRawString(term));
     if (defaultStartRelation == 0) {
       defaultStartRelation = relation;
-      // Util.debug("Set start relation to " + ScriptInterpreter.iTerms.toRawString(relation));
+      // Util.debug("Set start relation to " + ITerms.instance.toRawString(relation));
     }
     normalised = false;
   }
@@ -138,8 +136,7 @@ public class TRRules implements DisplayInterface {
     for (int i = 0; i < bindings.length; i++) {
       if (bindings[i] > 0) {
         if (seen) sb.append(", ");
-        sb.append(ScriptInterpreter.iTerms.toString(ScriptInterpreter.iTerms.findTerm("_" + i), variableMap) + "="
-            + ScriptInterpreter.iTerms.toString(bindings[i], variableMap));
+        sb.append(ITerms.instance.toString(ITerms.instance.findTerm("_" + i), variableMap) + "=" + ITerms.instance.toString(bindings[i], variableMap));
         seen = true;
       }
     }
@@ -149,18 +146,18 @@ public class TRRules implements DisplayInterface {
 
   boolean isTerminatingConfiguration(int term, int relation) {
     int thetaRoot = thetaFromConfiguration(term);
-    Set<Integer> terminals = rewriteTerminals.get(ScriptInterpreter.iTerms.subterm(relation, 0));
-    // Util.debug("isTerminatingConfiguration on " + ScriptInterpreter.iTerms.toRawString(term) + " against relation "
-    // + ScriptInterpreter.iTerms.toRawString(relation) + " with thetaRoot " + ScriptInterpreter.iTerms.toRawString(thetaRoot));
+    Set<Integer> terminals = rewriteTerminals.get(ITerms.instance.subterm(relation, 0));
+    // Util.debug("isTerminatingConfiguration on " + ITerms.instance.toRawString(term) + " against relation "
+    // + ITerms.instance.toRawString(relation) + " with thetaRoot " + ITerms.instance.toRawString(thetaRoot));
     // if (terminals == null)
     // Util.debug("Relation has empty terminal set");
     // else {
     // Util.debug("Relation has terminal set {");
     // for (int t : terminals)
-    // Util.debug(ScriptInterpreter.iTerms.toRawString(t));
+    // Util.debug(ITerms.instance.toRawString(t));
     // Util.debug("}");
     // }
-    return ScriptInterpreter.iTerms.isSpecialTerm(thetaRoot) || (terminals != null && terminals.contains(thetaRoot));
+    return ITerms.instance.isSpecialTerm(thetaRoot) || (terminals != null && terminals.contains(thetaRoot));
   }
 
   public void normalise() {
@@ -181,23 +178,23 @@ public class TRRules implements DisplayInterface {
     Map<Integer, Integer> constructorCount = new HashMap<>(); // The number of defined rules for each constructor Map<Integer, Integer>
 
     // Stage one - collect information
-    termRewriteConstructorDefinitions.put(ScriptInterpreter.iTerms.findString("_"), 1);
-    termRewriteConstructorDefinitions.put(ScriptInterpreter.iTerms.findString("_*"), 1);
-    termRewriteConstructorDefinitions.put(ScriptInterpreter.iTerms.findString("->"), 1);
-    termRewriteConstructorDefinitions.put(ScriptInterpreter.iTerms.findString("=>"), 1);
-    termRewriteConstructorDefinitions.put(ScriptInterpreter.iTerms.findString("~>"), 1);
-    termRewriteConstructorDefinitions.put(ScriptInterpreter.iTerms.findString("true"), 1);
-    termRewriteConstructorDefinitions.put(ScriptInterpreter.iTerms.findString("false"), 1);
-    termRewriteConstructorDefinitions.put(ScriptInterpreter.iTerms.findString("trLabel"), 1);
-    termRewriteConstructorDefinitions.put(ScriptInterpreter.iTerms.findString("trTransition"), 1);
-    termRewriteConstructorDefinitions.put(ScriptInterpreter.iTerms.findString("trMatch"), 1);
-    termRewriteConstructorDefinitions.put(ScriptInterpreter.iTerms.findString("trPremises"), 1);
-    termRewriteConstructorDefinitions.put(ScriptInterpreter.iTerms.findString("tr"), 1);
-    termRewriteConstructorDefinitions.put(ScriptInterpreter.iTerms.findString("trTopTuple"), 1);
-    termRewriteConstructorDefinitions.put(ScriptInterpreter.iTerms.findString("trTuple"), 1);
-    termRewriteConstructorDefinitions.put(ScriptInterpreter.iTerms.findString("trRule"), 1);
+    termRewriteConstructorDefinitions.put(ITerms.instance.findString("_"), 1);
+    termRewriteConstructorDefinitions.put(ITerms.instance.findString("_*"), 1);
+    termRewriteConstructorDefinitions.put(ITerms.instance.findString("->"), 1);
+    termRewriteConstructorDefinitions.put(ITerms.instance.findString("=>"), 1);
+    termRewriteConstructorDefinitions.put(ITerms.instance.findString("~>"), 1);
+    termRewriteConstructorDefinitions.put(ITerms.instance.findString("true"), 1);
+    termRewriteConstructorDefinitions.put(ITerms.instance.findString("false"), 1);
+    termRewriteConstructorDefinitions.put(ITerms.instance.findString("trLabel"), 1);
+    termRewriteConstructorDefinitions.put(ITerms.instance.findString("trTransition"), 1);
+    termRewriteConstructorDefinitions.put(ITerms.instance.findString("trMatch"), 1);
+    termRewriteConstructorDefinitions.put(ITerms.instance.findString("trPremises"), 1);
+    termRewriteConstructorDefinitions.put(ITerms.instance.findString("tr"), 1);
+    termRewriteConstructorDefinitions.put(ITerms.instance.findString("trTopTuple"), 1);
+    termRewriteConstructorDefinitions.put(ITerms.instance.findString("trTuple"), 1);
+    termRewriteConstructorDefinitions.put(ITerms.instance.findString("trRule"), 1);
 
-    termRewriteConstructorDefinitions.put(ScriptInterpreter.iTerms.findString("trRelation"), 1);
+    termRewriteConstructorDefinitions.put(ITerms.instance.findString("trRelation"), 1);
 
     // Util.info("IndexToTerm:" + ((ITermsLowLevelAPI) iTerms).getIndexToTerm());
     for (Integer scanRelationIndex : trRules.keySet()) { // Step through the relations
@@ -215,7 +212,7 @@ public class TRRules implements DisplayInterface {
             termRewriteConstructorDefinitions.put(ruleRoot, termRewriteConstructorDefinitions.get(ruleRoot) + 1);
 
           // Util.info("Checking for invalid function calls on " + ScriptTermInterpreter.iTerms.toString(ruleIndex));
-          reportInvalidFunctionCallsRec(ruleIndex, ScriptInterpreter.iTerms.subterm(ruleIndex, 1, 1, 0));
+          reportInvalidFunctionCallsRec(ruleIndex, ITerms.instance.subterm(ruleIndex, 1, 1, 0));
 
           Map<Integer, Integer> variableStringIndexToVariableNumberMap = new HashMap<>();
           Map<Integer, Integer> variableNumberMapToVariableStringIndex = new HashMap<>();
@@ -227,12 +224,12 @@ public class TRRules implements DisplayInterface {
               ruleIndex);
 
           if (numericVariablesInUse.size() > 0 && variableStringIndexToVariableNumberMap.size() > 0)
-            Util.info("*** Error - mix of numeric and alphanumeric variables in " + ScriptInterpreter.iTerms.plainTextTraverser.toString(ruleIndex));
+            Util.info("*** Error - mix of numeric and alphanumeric variables in " + ITerms.instance.plainTextTraverser.toString(ruleIndex));
           for (int v : numericVariablesInUse)
-            if (!ScriptInterpreter.iTerms.isVariableSymbol(v)) Util.info("*** Error - variable outside available range of _1 to _" + ITerms.variableCount
-                + " in " + ScriptInterpreter.iTerms.plainTextTraverser.toString(ruleIndex));
-          if (variableStringIndexToVariableNumberMap.size() > ITerms.variableCount) Util
-              .info("*** Error - more than " + ITerms.variableCount + " variables used in " + ScriptInterpreter.iTerms.plainTextTraverser.toString(ruleIndex));
+            if (!ITerms.instance.isVariableSymbol(v)) Util.info("*** Error - variable outside available range of _1 to _" + ITerms.instance.variableCount
+                + " in " + ITerms.instance.plainTextTraverser.toString(ruleIndex));
+          if (variableStringIndexToVariableNumberMap.size() > ITerms.instance.variableCount) Util
+              .info("*** Error - more than " + ITerms.instance.variableCount + " variables used in " + ITerms.instance.plainTextTraverser.toString(ruleIndex));
 
           for (int v : variableStringIndexToVariableNumberMap.keySet())
             variableNumberMapToVariableStringIndex.put(variableStringIndexToVariableNumberMap.get(v), v);
@@ -244,7 +241,7 @@ public class TRRules implements DisplayInterface {
       for (int c : constructorCount.keySet())
         if (termRewriteConstructorDefinitions.get(c) == null) {
 
-          String label = ScriptInterpreter.iTerms.getString(c);
+          String label = ITerms.instance.getString(c);
 
           if (label.charAt(0) == '"') continue;
 
@@ -260,8 +257,7 @@ public class TRRules implements DisplayInterface {
 
           var terminals = rewriteTerminals.get(scanRelationIndex);
           if (terminals != null && terminals.contains(c)) continue;
-          Util.warning(
-              "in relation " + ScriptInterpreter.iTerms.plainTextTraverser.toString(scanRelationIndex) + " constructor " + label + " has no rule definitions");
+          Util.warning("in relation " + ITerms.instance.plainTextTraverser.toString(scanRelationIndex) + " constructor " + label + " has no rule definitions");
         }
     }
     // Stage two - generate rewritten rules to use only only numeric variables to normalise the configurations
@@ -288,14 +284,14 @@ public class TRRules implements DisplayInterface {
 
   private int normaliseRuleRec(Integer ruleIndex, Map<Integer, Integer> variableNameMap) {
     // Util.info("normaliseRuleRec at " + ScriptTermInterpreter.iTerms.toString(ruleIndex));
-    int arity = ScriptInterpreter.iTerms.termArity(ruleIndex);
-    int ruleStringIndex = ScriptInterpreter.iTerms.termSymbolStringIndex(ruleIndex);
+    int arity = ITerms.instance.termArity(ruleIndex);
+    int ruleStringIndex = ITerms.instance.termSymbolStringIndex(ruleIndex);
     // Special case processing for unlabelled rules - generate a label ofthe form Rx
-    if (arity == 0 && ScriptInterpreter.iTerms.hasSymbol(ruleIndex, "trLabel")) {
+    if (arity == 0 && ITerms.instance.hasSymbol(ruleIndex, "trLabel")) {
       // Util.info("Generating new label R" + unlabeledRuleNumber);
       int[] newChildren = new int[1];
-      newChildren[0] = ScriptInterpreter.iTerms.findTerm("R" + unlabeledRuleNumber++);
-      return ScriptInterpreter.iTerms.findTerm(ruleStringIndex, newChildren);
+      newChildren[0] = ITerms.instance.findTerm("R" + unlabeledRuleNumber++);
+      return ITerms.instance.findTerm(ruleStringIndex, newChildren);
     }
 
     int[] newChildren = new int[arity];
@@ -307,9 +303,9 @@ public class TRRules implements DisplayInterface {
     }
 
     for (int i = 0; i < arity; i++)
-      newChildren[i] = normaliseRuleRec(ScriptInterpreter.iTerms.subterm(ruleIndex, i), variableNameMap);
+      newChildren[i] = normaliseRuleRec(ITerms.instance.subterm(ruleIndex, i), variableNameMap);
 
-    return ScriptInterpreter.iTerms.findTerm(ruleStringIndex, newChildren);
+    return ITerms.instance.findTerm(ruleStringIndex, newChildren);
   }
 
   private int nextFreeVariableNumber = 1;
@@ -318,13 +314,13 @@ public class TRRules implements DisplayInterface {
       Map<Integer, Integer> constructorCount, Set<Integer> functionsInUseP, Set<Integer> numericVariablesInUse, Integer termIndex) {
     // Util.info("collectVariablesAndConstructorsRec() at " +ScriptTermInterpreter.iTerms.plainTextTraverser.toString(termIndex, null));
 
-    int termSymbolStringIndex = ScriptInterpreter.iTerms.termSymbolStringIndex(termIndex);
-    if (ScriptInterpreter.iTerms.hasSymbol(termIndex, "trLabel")) return; // Do not go down into labels
-    String termSymbolString = ScriptInterpreter.iTerms.termSymbolString(termIndex);
+    int termSymbolStringIndex = ITerms.instance.termSymbolStringIndex(termIndex);
+    if (ITerms.instance.hasSymbol(termIndex, "trLabel")) return; // Do not go down into labels
+    String termSymbolString = ITerms.instance.termSymbolString(termIndex);
 
     if (termSymbolString.length() > 1 && termSymbolString.charAt(0) == '_' && termSymbolString.charAt(1) != '_') { // Variable
-      if (ScriptInterpreter.iTerms.termArity(termIndex) > 0)
-        Util.info("*** Error: non-leaf variable " + termSymbolString + " in " + ScriptInterpreter.iTerms.plainTextTraverser.toString(parentRewriteTermIndex));
+      if (ITerms.instance.termArity(termIndex) > 0)
+        Util.info("*** Error: non-leaf variable " + termSymbolString + " in " + ITerms.instance.plainTextTraverser.toString(parentRewriteTermIndex));
       boolean isNumeric = true;
       for (int i = 1; i < termSymbolString.length(); i++)
         if (termSymbolString.charAt(i) < '0' || termSymbolString.charAt(i) > '9') isNumeric = false;
@@ -345,14 +341,14 @@ public class TRRules implements DisplayInterface {
       constructorCount.put(termSymbolStringIndex, constructorCount.get(termSymbolStringIndex) + 1);
     }
 
-    for (int i = 0; i < ScriptInterpreter.iTerms.termArity(termIndex); i++)
+    for (int i = 0; i < ITerms.instance.termArity(termIndex); i++)
       collectVariablesAndConstructorsRec(parentRewriteTermIndex, variableStringIndexToVariableNumberMap, constructorCount, functionsInUseP,
-          numericVariablesInUse, ScriptInterpreter.iTerms.subterm(termIndex, i));
+          numericVariablesInUse, ITerms.instance.subterm(termIndex, i));
   }
 
   private void reportInvalidFunctionCallsRec(int parentRewriteTermIndex, int termIndex) {
-    String termSymbolString = ScriptInterpreter.iTerms.termSymbolString(termIndex);
-    int termStringIndex = ScriptInterpreter.iTerms.termSymbolStringIndex(termIndex);
+    String termSymbolString = ITerms.instance.termSymbolString(termIndex);
+    int termStringIndex = ITerms.instance.termSymbolStringIndex(termIndex);
     if (termSymbolString.length() > 0 && termSymbolString.charAt(0) != '_') {
       if (termRewriteConstructorUsages.get(termStringIndex) == null)
         termRewriteConstructorUsages.put(termStringIndex, 1);
@@ -360,20 +356,18 @@ public class TRRules implements DisplayInterface {
         termRewriteConstructorUsages.put(termStringIndex, termRewriteConstructorUsages.get(termStringIndex) + 1);
     }
 
-    for (int i = 0; i < ScriptInterpreter.iTerms.termArity(termIndex); i++)
-      reportInvalidFunctionCallsRec(parentRewriteTermIndex, ScriptInterpreter.iTerms.subterm(termIndex, i));
+    for (int i = 0; i < ITerms.instance.termArity(termIndex); i++)
+      reportInvalidFunctionCallsRec(parentRewriteTermIndex, ITerms.instance.subterm(termIndex, i));
   }
   /* End of variable and function mapping ****************************************************************************/
 
   int thetaFromConfiguration(int term) {
-    // Util.debug("thetaFromConfiguration() on " + ScriptInterpreter.iTerms.toRawString(term));
-    return (ScriptInterpreter.iTerms.hasSymbol(term, "trTopTuple") || ScriptInterpreter.iTerms.hasSymbol(term, "trTuple"))
-        ? ScriptInterpreter.iTerms.subterm(term, 0)
-        : term;
+    // Util.debug("thetaFromConfiguration() on " + ITerms.instance.toRawString(term));
+    return (ITerms.instance.hasSymbol(term, "trTopTuple") || ITerms.instance.hasSymbol(term, "trTuple")) ? ITerms.instance.subterm(term, 0) : term;
   }
 
   int thetaLHSFromConfiguration(int term) {
-    return ScriptInterpreter.iTerms.subterm(thetaFromConfiguration(term), 0);
+    return ITerms.instance.subterm(thetaFromConfiguration(term), 0);
   }
 
   @Override

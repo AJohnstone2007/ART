@@ -12,7 +12,7 @@ import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import uk.ac.rhul.cs.csle.art.script.ScriptInterpreter;
+import uk.ac.rhul.cs.csle.art.term.ITerms;
 import uk.ac.rhul.cs.csle.art.term.TermTraverserText;
 import uk.ac.rhul.cs.csle.art.util.DisplayInterface;
 import uk.ac.rhul.cs.csle.art.util.Util;
@@ -95,7 +95,7 @@ public final class CFGRules implements DisplayInterface { // class made final to
 
   public void addSignature(int term) {
     normalised = false;
-    String constructor = ScriptInterpreter.iTerms.termSymbolString(term);
+    String constructor = ITerms.instance.termSymbolString(term);
 
     if (signatures.get(constructor) == null) signatures.put(constructor, new HashSet<>());
 
@@ -289,10 +289,10 @@ public final class CFGRules implements DisplayInterface { // class made final to
       if (src.whitespaces.size() > 0) { // Create WS nonterminal
         actionLHS("ART_" + terminalNumber++);
         actionALT();
-        actionSEQ(CFGElementKind.KLN, nextUniqueLabel(), ScriptInterpreter.iTerms.termEmpty);
+        actionSEQ(CFGElementKind.KLN, nextUniqueLabel(), ITerms.instance.termEmpty);
         for (var w : src.whitespaces) {
           actionALT();
-          actionSEQ(w.cfgKind, w.str, ScriptInterpreter.iTerms.termEmpty);
+          actionSEQ(w.cfgKind, w.str, ITerms.instance.termEmpty);
           actionEND("");
         }
         actionEND("");
@@ -336,8 +336,8 @@ public final class CFGRules implements DisplayInterface { // class made final to
 
   private void trm_CS_to_TERM_CH(String s, boolean addWS) {
     for (int i = 0; i < s.length(); i++)
-      actionSEQ(CFGElementKind.TERM_CH, s.substring(i, i + 1), ScriptInterpreter.iTerms.termEmpty);
-    if (addWS) actionSEQ(CFGElementKind.NONTERMINAL, "ART_0", ScriptInterpreter.iTerms.termEmpty);
+      actionSEQ(CFGElementKind.TERM_CH, s.substring(i, i + 1), ITerms.instance.termEmpty);
+    if (addWS) actionSEQ(CFGElementKind.NONTERMINAL, "ART_0", ITerms.instance.termEmpty);
   }
 
   private void cloneSetElements(Set<CFGElement> dstSet, Set<CFGElement> srcSet) {
@@ -450,14 +450,14 @@ public final class CFGRules implements DisplayInterface { // class made final to
   LinkedList<CFGNode> stack = new LinkedList<>();
 
   public void actionLHS(int t) {
-    actionLHS(ScriptInterpreter.childSymbolString(t));
-    if (ScriptInterpreter.iTerms.termArity(t) == 2) // Is there an attribute declaration?
-      for (int i = 0; i < ScriptInterpreter.iTerms.termArity(ScriptInterpreter.iTerms.subterm(t, 1)); i++) {
+    actionLHS(Util.unescapeString(ITerms.instance.termSymbolString(ITerms.instance.subterm(t, 0))));
+    if (ITerms.instance.termArity(t) == 2) // Is there an attribute declaration?
+      for (int i = 0; i < ITerms.instance.termArity(ITerms.instance.subterm(t, 1)); i++) {
         String typeParameter = "";
-        if (ScriptInterpreter.iTerms.termArity(ScriptInterpreter.iTerms.subterm(t, 1, i)) == 3)
-          typeParameter = ScriptInterpreter.iTerms.termSymbolString(ScriptInterpreter.iTerms.subterm(t, 1, i, 2));
-        mostRecentLHS.cfgElement.attributes.put(ScriptInterpreter.iTerms.termSymbolString(ScriptInterpreter.iTerms.subterm(t, 1, i, 0)),
-            ScriptInterpreter.iTerms.termSymbolString(ScriptInterpreter.iTerms.subterm(t, 1, i, 1)) + typeParameter);
+        if (ITerms.instance.termArity(ITerms.instance.subterm(t, 1, i)) == 3)
+          typeParameter = ITerms.instance.termSymbolString(ITerms.instance.subterm(t, 1, i, 2));
+        mostRecentLHS.cfgElement.attributes.put(ITerms.instance.termSymbolString(ITerms.instance.subterm(t, 1, i, 0)),
+            ITerms.instance.termSymbolString(ITerms.instance.subterm(t, 1, i, 1)) + typeParameter);
       }
   }
 
@@ -1114,7 +1114,7 @@ public final class CFGRules implements DisplayInterface { // class made final to
         for (CFGNode gn = elementToRulesNodeMap.get(e).alt; gn != null; gn = gn.alt) { // iterate over the productions
           rhsNonterminalsInProduction.clear();
           for (CFGNode gs = gn.seq; gs.cfgElement.cfgKind != CFGElementKind.END; gs = gs.seq) {
-            // Util.info("Collecting RHS nonterminals at " + gs + " " + ScriptInterpreter.iTerms.toRawString(gs.actionAsTerm));
+            // Util.info("Collecting RHS nonterminals at " + gs + " " + ITerms.instance.toRawString(gs.actionAsTerm));
             if (gs.cfgElement.cfgKind == CFGElementKind.NONTERMINAL) {
               if (rhsNonterminalsInProduction.get(gs.cfgElement.str) == null)
                 rhsNonterminalsInProduction.put(gs.cfgElement.str, 1);
@@ -1135,16 +1135,16 @@ public final class CFGRules implements DisplayInterface { // class made final to
         // Now check each action to see if it is trying to access a RHS nonterminal which is not instances in this LHS
         for (CFGNode gn = elementToRulesNodeMap.get(e).alt; gn != null; gn = gn.alt) {
           for (CFGNode gs = gn.seq; gs.cfgElement.cfgKind != CFGElementKind.END; gs = gs.seq) {
-            for (int i = 0; i < ScriptInterpreter.iTerms.termArity(gs.actionAsTerm); i++) {
-              int annotationRoot = ScriptInterpreter.iTerms.subterm(gs.actionAsTerm, i);
+            for (int i = 0; i < ITerms.instance.termArity(gs.actionAsTerm); i++) {
+              int annotationRoot = ITerms.instance.subterm(gs.actionAsTerm, i);
               // Util.info("Processing slot annotation " + ScriptTermInterpreter.iTerms.toString(annotationRoot));
-              switch (ScriptInterpreter.iTerms.termSymbolString(annotationRoot)) {
+              switch (ITerms.instance.termSymbolString(annotationRoot)) {
               case "cfgEquation", "cfgAssignment":
                 checkTermActionsRec(annotationRoot, lhs, e.rhsNonterminalsAcrossAllProductions);
                 break;
 
               case "cfgNative":
-                checkNativeActions(ScriptInterpreter.iTerms.toString(annotationRoot), lhs, e.rhsNonterminalsAcrossAllProductions, true);
+                checkNativeActions(ITerms.instance.toString(annotationRoot), lhs, e.rhsNonterminalsAcrossAllProductions, true);
                 break;
               case "cfgInsert":
                 break;
@@ -1158,13 +1158,13 @@ public final class CFGRules implements DisplayInterface { // class made final to
   }
 
   private void checkTermActionsRec(int annotationRoot, String lhs, Map<String, Integer> rhsNonterminals) {
-    if (ScriptInterpreter.iTerms.termSymbolString(annotationRoot).equals("cfgAttribute")) {
-      String nonterminalID = ScriptInterpreter.iTerms.termSymbolString(ScriptInterpreter.iTerms.subterm(annotationRoot, 0));
-      String attributeID = ScriptInterpreter.iTerms.termSymbolString(ScriptInterpreter.iTerms.subterm(annotationRoot, 1));
+    if (ITerms.instance.termSymbolString(annotationRoot).equals("cfgAttribute")) {
+      String nonterminalID = ITerms.instance.termSymbolString(ITerms.instance.subterm(annotationRoot, 0));
+      String attributeID = ITerms.instance.termSymbolString(ITerms.instance.subterm(annotationRoot, 1));
       validateAttribute(nonterminalID, attributeID, lhs, rhsNonterminals, false); // int is default attribute type - overriden by <> declaration on rhs
     } else
-      for (int i = 0; i < ScriptInterpreter.iTerms.termArity(annotationRoot); i++)
-        checkTermActionsRec(ScriptInterpreter.iTerms.subterm(annotationRoot, i), lhs, rhsNonterminals);
+      for (int i = 0; i < ITerms.instance.termArity(annotationRoot); i++)
+        checkTermActionsRec(ITerms.instance.subterm(annotationRoot, i), lhs, rhsNonterminals);
   }
 
   private void validateAttribute(String nonterminalID, String attributeID, String lhs, Map<String, Integer> rhsNonterminals, boolean isNative) {

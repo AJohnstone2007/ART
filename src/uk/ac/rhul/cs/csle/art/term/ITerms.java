@@ -19,6 +19,8 @@ import java.util.Set;
 import uk.ac.rhul.cs.csle.art.util.Util;
 
 public final class ITerms {
+  public static ITerms instance = new ITerms();
+
   /* Term class - to be replaced by HashPool style implementation *******************************************/
   // @formatter:off
   private class ITerm { // Replace at some point with a HashPool implementation
@@ -59,10 +61,10 @@ public final class ITerms {
   }
   // @formatter:on
 
-  public static int variableCount = 20;
-  public static int sequenceVariableCount = 10;
+  public int variableCount = 20;
+  public int sequenceVariableCount = 10;
   public AbstractValuePlugin plugin;
-  public TermTraverserText rawTextTraverser = new TermTraverserText(this, "Default iTerms raw traverser"); // This is intended for debugging - show the raw term
+  public TermTraverserText rawTextTraverser = new TermTraverserText("Default iTerms raw traverser"); // This is intended for debugging - show the raw term
   public TermTraverserText plainTextTraverser; // Plain text pretty printer - loaded by user
   public TermTraverserLaTeX latexTraverser; // LaTeX pretty printer - loaded by user
   public TermTraverserText cssTraverser; // HTML CSS pretty printer - loaded by user
@@ -94,7 +96,7 @@ public final class ITerms {
   public final __done done = new __done();
   public final __empty empty = new __empty();
 
-  public ITerms() {
+  private ITerms() {
     // 1B. Load text traverser default action which appends the escaped version of the constructor
     rawTextTraverser.addAction(-1, (Integer t) -> rawTextTraverser.append(escapeMeta(termSymbolString(t)) + (termArity(t) == 0 ? "" : "(")),
         (Integer t) -> rawTextTraverser.append(", "), (Integer t) -> rawTextTraverser.append(termArity(t) == 0 ? "" : ")"));
@@ -194,10 +196,10 @@ public final class ITerms {
   }
 
   /* Meta character handling for string version of a term **************************************************/
-  static Set<Character> termMetaCharacters = Set.of('(', ')', ',', ':', ' ', '\\', (char) 0, '\b', '\n', '\r', '\t');
-  static Set<Character> termStopCharacters = Set.of('(', ')', ',', ':', ' ', (char) 0, '\b', '\n', '\r', '\t');
+  Set<Character> termMetaCharacters = Set.of('(', ')', ',', ':', ' ', '\\', (char) 0, '\b', '\n', '\r', '\t');
+  Set<Character> termStopCharacters = Set.of('(', ')', ',', ':', ' ', (char) 0, '\b', '\n', '\r', '\t');
 
-  public static String escapeMeta(String string) {
+  public String escapeMeta(String string) {
     StringBuilder sb = new StringBuilder();
     for (int i = 0; i < string.length(); i++) {
       char c = string.charAt(i);
@@ -222,7 +224,7 @@ public final class ITerms {
     return sb.toString();
   }
 
-  public static String unescapeMeta(String string) {
+  public String unescapeMeta(String string) {
     StringBuilder sb = new StringBuilder();
     int i = 0;
     while (i < string.length()) {
@@ -299,7 +301,7 @@ public final class ITerms {
     return columnCount;
   }
 
-  private static void appendLine(StringBuilder sb, int lineNumber, String buffer) {
+  private void appendLine(StringBuilder sb, int lineNumber, String buffer) {
     if (lineNumber < 1) return;
     int length = buffer.length();
     int tmp = lineNumber;
@@ -1511,9 +1513,37 @@ public final class ITerms {
     return termBottom; // Illegal object class with no term equivalent
   }
 
+  public void toDot(int term, String filename) {
+    try {
+      toDot(term, new PrintStream(new File(filename)));
+    } catch (FileNotFoundException e) {
+      Util.info("Unable to write visualisation to " + filename);
+    }
+  }
+
+  public void toDot(int term, PrintStream dotOut) {
+    if (term == 0) return;
+    // Util.info("toDot on " + toString(term));
+    dotOut.println("digraph \"Iterms.toDot()\" {\n" + "node[fontname=Helvetica fontsize=9 shape=box height = 0 width = 0 margin= 0.04  color=gray]\n"
+        + "graph[ordering=out ranksep=0.1]\n" + "edge[arrowsize = 0.3  color=gray]");
+    toDotRec(term, dotOut);
+    dotOut.println("}");
+    dotOut.close();
+  }
+
+  private void toDotRec(int term, PrintStream dotOut) {
+    // Util.info("toDotRec at " + toString(term));
+    dotOut.println(term + "[label=\"" + termSymbolString(term) + "\"]");
+    for (int i = 0; i < termArity(term); i++) {
+
+      dotOut.println(term + "->" + subterm(term, i));
+      toDotRec(subterm(term, i), dotOut);
+    }
+  }
+
   /* String index constant management **********************************************************************/
   // Whenever types or operations are added to or removed form the value system, run this mainline and replace the constants and loadStrings()
-  public static void main(String[] args) {
+  private void regenerateStrings() {
     // @formatter:off
     String[] s = {
 "__bottom",
@@ -1552,17 +1582,21 @@ public final class ITerms {
     System.out.print("public final int " + s[0] + "StringIndex = " + (symbolValue++));
     for (int i = 1; i < s.length; i++)
       System.out.print(", " + s[i] + "StringIndex = " + (symbolValue++));
-    Util.info(";");
+    System.out.println(";");
 
     symbolValue = variableCount + sequenceVariableCount + 1 + 2;
-    Util.info("void loadStrings() {");
+    System.out.println("void loadStrings() {");
     for (String sym : s)
-      Util.info("loadString(\"" + sym + "\"," + symbolValue++ + ");");
-    Util.info("}");
+      System.out.println("ok &= loadString(\"" + sym + "\"," + symbolValue++ + ");");
+    System.out.println("}");
   }
 
-  private void loadString(String string, int index) {
-    if (findString(string) != index) Util.info("String index mismatch for " + string);
+  private boolean loadString(String string, int index) {
+    if (findString(string) != index) {
+      Util.info("String index mismatch for " + string + " found " + findString(string) + " expected " + index);
+      return false;
+    }
+    return true;
   }
 
   public final int __bottomStringIndex = 33, __doneStringIndex = 34, __emptyStringIndex = 35, __quoteStringIndex = 36, __blobStringIndex = 37,
@@ -1577,92 +1611,68 @@ public final class ITerms {
       __castStringIndex = 87, __termArityStringIndex = 88, __termRootStringIndex = 89, __pluginStringIndex = 90;
 
   void loadStrings() {
-    loadString("__bottom", 33);
-    loadString("__done", 34);
-    loadString("__empty", 35);
-    loadString("__quote", 36);
-    loadString("__blob", 37);
-    loadString("__adtprod", 38);
-    loadString("__adtsum", 39);
-    loadString("__proc", 40);
-    loadString("__bool", 41);
-    loadString("__char", 42);
-    loadString("__intAP", 43);
-    loadString("__int32", 44);
-    loadString("__realAP", 45);
-    loadString("__real64", 46);
-    loadString("__string", 47);
-    loadString("__array", 48);
-    loadString("__a", 49);
-    loadString("__list", 50);
-    loadString("__l", 51);
-    loadString("__set", 52);
-    loadString("__s", 53);
-    loadString("__map", 54);
-    loadString("__m", 55);
-    loadString("__eq", 56);
-    loadString("__ne", 57);
-    loadString("__gt", 58);
-    loadString("__lt", 59);
-    loadString("__ge", 60);
-    loadString("__le", 61);
-    loadString("__comp", 62);
-    loadString("__not", 63);
-    loadString("__and", 64);
-    loadString("__or", 65);
-    loadString("__xor", 66);
-    loadString("__shift", 67);
-    loadString("__sshift", 68);
-    loadString("__rot", 69);
-    loadString("__neg", 70);
-    loadString("__add", 71);
-    loadString("__sub", 72);
-    loadString("__mul", 73);
-    loadString("__div", 74);
-    loadString("__mod", 75);
-    loadString("__exp", 76);
-    loadString("__card", 77);
-    loadString("__put", 78);
-    loadString("__get", 79);
-    loadString("__remove", 80);
-    loadString("__cat", 81);
-    loadString("__prefix", 82);
-    loadString("__suffix", 83);
-    loadString("__unite", 84);
-    loadString("__intersect", 85);
-    loadString("__diff", 86);
-    loadString("__cast", 87);
-    loadString("__termArity", 88);
-    loadString("__termRoot", 89);
-    loadString("__plugin", 90);
-  }
-
-  public void toDot(int term, String filename) {
-    try {
-      toDot(term, new PrintStream(new File(filename)));
-    } catch (FileNotFoundException e) {
-      Util.info("Unable to write visualisation to " + filename);
+    boolean ok = true;
+    ok &= loadString("__bottom", 33);
+    ok &= loadString("__done", 34);
+    ok &= loadString("__empty", 35);
+    ok &= loadString("__quote", 36);
+    ok &= loadString("__blob", 37);
+    ok &= loadString("__adtprod", 38);
+    ok &= loadString("__adtsum", 39);
+    ok &= loadString("__proc", 40);
+    ok &= loadString("__bool", 41);
+    ok &= loadString("__char", 42);
+    ok &= loadString("__intAP", 43);
+    ok &= loadString("__int32", 44);
+    ok &= loadString("__realAP", 45);
+    ok &= loadString("__real64", 46);
+    ok &= loadString("__string", 47);
+    ok &= loadString("__array", 48);
+    ok &= loadString("__a", 49);
+    ok &= loadString("__list", 50);
+    ok &= loadString("__l", 51);
+    ok &= loadString("__set", 52);
+    ok &= loadString("__s", 53);
+    ok &= loadString("__map", 54);
+    ok &= loadString("__m", 55);
+    ok &= loadString("__eq", 56);
+    ok &= loadString("__ne", 57);
+    ok &= loadString("__gt", 58);
+    ok &= loadString("__lt", 59);
+    ok &= loadString("__ge", 60);
+    ok &= loadString("__le", 61);
+    ok &= loadString("__comp", 62);
+    ok &= loadString("__not", 63);
+    ok &= loadString("__and", 64);
+    ok &= loadString("__or", 65);
+    ok &= loadString("__xor", 66);
+    ok &= loadString("__shift", 67);
+    ok &= loadString("__sshift", 68);
+    ok &= loadString("__rot", 69);
+    ok &= loadString("__neg", 70);
+    ok &= loadString("__add", 71);
+    ok &= loadString("__sub", 72);
+    ok &= loadString("__mul", 73);
+    ok &= loadString("__div", 74);
+    ok &= loadString("__mod", 75);
+    ok &= loadString("__exp", 76);
+    ok &= loadString("__card", 77);
+    ok &= loadString("__put", 78);
+    ok &= loadString("__get", 79);
+    ok &= loadString("__remove", 80);
+    ok &= loadString("__cat", 81);
+    ok &= loadString("__prefix", 82);
+    ok &= loadString("__suffix", 83);
+    ok &= loadString("__unite", 84);
+    ok &= loadString("__intersect", 85);
+    ok &= loadString("__diff", 86);
+    ok &= loadString("__cast", 87);
+    ok &= loadString("__termArity", 88);
+    ok &= loadString("__termRoot", 89);
+    ok &= loadString("__plugin", 90);
+    if (!ok) {
+      regenerateStrings();
+      Util.fatal("Found string mismatches in ITerms initialisation - replace end of ITerms.java");
     }
   }
-
-  public void toDot(int term, PrintStream dotOut) {
-    if (term == 0) return;
-    // Util.info("toDot on " + toString(term));
-    dotOut.println("digraph \"Iterms.toDot()\" {\n" + "node[fontname=Helvetica fontsize=9 shape=box height = 0 width = 0 margin= 0.04  color=gray]\n"
-        + "graph[ordering=out ranksep=0.1]\n" + "edge[arrowsize = 0.3  color=gray]");
-    toDotRec(term, dotOut);
-    dotOut.println("}");
-    dotOut.close();
-  }
-
-  private void toDotRec(int term, PrintStream dotOut) {
-    // Util.info("toDotRec at " + toString(term));
-    dotOut.println(term + "[label=\"" + termSymbolString(term) + "\"]");
-    for (int i = 0; i < termArity(term); i++) {
-
-      dotOut.println(term + "->" + subterm(term, i));
-      toDotRec(subterm(term, i), dotOut);
-    }
-  }
-
 }

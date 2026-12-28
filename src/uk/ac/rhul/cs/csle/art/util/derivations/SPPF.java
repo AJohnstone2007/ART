@@ -13,6 +13,7 @@ import uk.ac.rhul.cs.csle.art.cfg.cfgRules.CFGNode;
 import uk.ac.rhul.cs.csle.art.cfg.cfgRules.GIFTKind;
 import uk.ac.rhul.cs.csle.art.choose.ChooseRules;
 import uk.ac.rhul.cs.csle.art.script.ScriptInterpreter;
+import uk.ac.rhul.cs.csle.art.term.ITerms;
 import uk.ac.rhul.cs.csle.art.term.TermTraverserText;
 import uk.ac.rhul.cs.csle.art.util.Util;
 import uk.ac.rhul.cs.csle.art.util.lexicalisations.AbstractLexicalisations;
@@ -166,7 +167,7 @@ public class SPPF extends AbstractDerivations {
 
     // Util.debug("At SPPF node " + sppfn + " and grammar node " + gn + " make new term with constructor: " + constructor);
     if (children != childrenFromParent) {
-      childrenFromParent.add(ScriptInterpreter.iTerms.findTerm(constructor, children));
+      childrenFromParent.add(ITerms.instance.findTerm(constructor, children));
       derivationNodeCount++;
     }
 

@@ -1,6 +1,6 @@
 package uk.ac.rhul.cs.csle.art.interpret;
 
-import uk.ac.rhul.cs.csle.art.script.ScriptInterpreter;
+import uk.ac.rhul.cs.csle.art.term.ITerms;
 
 public abstract class AbstractActions {
   protected AbstractInterpreter interpreter; // call back
@@ -18,7 +18,7 @@ public abstract class AbstractActions {
   }
 
   protected Object plugin(Object... args) {
-    return ScriptInterpreter.iTerms.plugin.plugin(args);
+    return ITerms.instance.plugin.plugin(args);
   }
 
 }

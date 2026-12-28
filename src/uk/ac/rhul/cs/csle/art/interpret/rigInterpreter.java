@@ -30,7 +30,7 @@ public class RIGInterpreter extends AbstractInterpreter {
   @Override
   public void interpret(AbstractParser parser) {
     this.parser = parser;
-    it = ScriptInterpreter.iTerms; // Local reference to reduce typing
+    it = ITerms.instance; // Local reference to reduce typing
     startRelation = 0;
     rules = new HashMap<>();
     matchRelationTerm = it.findTerm("|>");
