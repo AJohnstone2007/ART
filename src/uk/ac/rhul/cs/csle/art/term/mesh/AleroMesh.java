@@ -97,7 +97,7 @@ public class AleroMesh extends TriangleMesh {
     } catch (FileNotFoundException e) {
       throw new Exception(e.getMessage() + " Unable to locate STL file " + file.getPath());
     } catch (IOException e) {
-      throw new Exception("I/O exeption whilst reading STL file " + file.getPath());
+      throw new Exception("I/O exception whilst reading STL file " + file.getPath());
     }
 
     isASCII = intro.equals("solid");
@@ -255,7 +255,7 @@ public class AleroMesh extends TriangleMesh {
     return Float.intBitsToFloat(readInt());
   }
 
-  private int readInt() throws IOException {
+  private int readInt() throws IOException { // Wow - very slow: each int is being read separately
     inputStream.read(buffer, 0, 4);
     return ((0xFF & buffer[3]) << 24) | ((0xFF & buffer[2]) << 16) | ((0xFF & buffer[1]) << 8) | ((0xFF & buffer[0]));
   }

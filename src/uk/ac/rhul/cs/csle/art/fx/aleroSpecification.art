@@ -13,42 +13,42 @@ defs ::= flow^^ | fix^^ | assign^^
  fix ::= derefBinding '='^ flow
  assign ::= derefBinding ':='^ flow
 
-flow ::= rot^^ | if^^ | do^^
- if  ::= rot '?'^  defs | rot '?'^  defs '~'^ defs
- do  ::= rot '?@'^ defs | rot '?@'^ defs '~'^ defs
+flow ::= __rot^^ | if^^ | do^^
+ if  ::= __rot '?'^  defs | __rot '?'^  defs '~'^ defs
+ do  ::= __rot '?@'^ defs | __rot '?@'^ defs '~'^ defs
 
-rot  ::= or^^   | rot '@'^ or 
-or   ::= xor^^  |  or '|'^ xor 
-xor  ::= and^^  | xor '^'^ and 
-and  ::= eqs^^  | eqs '&'^ and
-eqs  ::= rels^^ | eq | ne
- eq  ::= rels '=='^^ rels
- ne  ::= rels '!='^^ rels
-rels ::= cat^^ | ge^^ | gt^^ | le^^ | lt^^
- ge  ::= cat '>='^ cat 
- gt  ::= cat '>'^ cat 
- le  ::= cat '<='^ cat
- lt  ::= cat '<'^ cat
-cat  ::= shfs^^  | cat '::'^ shfs
-shfs ::= adds^^ | lsh^^ | rsh^^ | ash^^ | rol^^ | ror^^ 
- lsh ::= shfs '<<'^ adds
- rsh ::= shfs '>>'^ adds
- ash ::= shfs '>>>'^ adds
- rol ::= shfs '<<|'^ adds
- ror ::= shfs '>>|'^ adds
-adds ::= muls^^ | add^^ | sub^^
- add ::= adds '+'^ muls
- sub ::= adds '-'^ muls
-muls ::= exp^^  | mul^^ | div^^ | mod^^
- mul ::= muls '*'^ exp 
- div ::= muls '/'^ exp
- mod ::= muls '%'^ exp
-exp  ::= cast^^ | cast '**'^ exp
-cast ::= mons^^ | mons '$'^ ID                        // attempt to cast a value to another type, throwing an exeption if unavailable
-mons ::= base ^^ | pos^^ | neg^^ | not^^ 
- pos ::= '!+'^ mons
- neg ::= '!-'^ mons
- not ::= '!'^ mons
+__rot  ::= __or^^   | __rot '@'^ __or 
+__or   ::= __xor^^  |  __or '|'^ __xor 
+__xor  ::= __and^^  | __xor '^'^ __and 
+__and  ::= eqs^^  | eqs '&'^ __and
+  eqs  ::= rels^^ | __eq | __ne
+ __eq  ::= rels '=='^^ rels
+ __ne  ::= rels '!='^^ rels
+rels ::= __cat^^ | __ge^^ | __gt^^ | __le^^ | __lt^^
+ __ge  ::= __cat '>='^ __cat 
+ __gt  ::= __cat '>'^ __cat 
+ __le  ::= __cat '<='^ __cat
+ __lt  ::= __cat '<'^ __cat
+__cat  ::= shfs^^  | __cat '::'^ shfs
+shfs ::= adds^^ | __lsh^^ | __rsh^^ | __ash^^ | __rol^^ | __ror^^ 
+ __lsh ::= shfs '<<'^ adds
+ __rsh ::= shfs '>>'^ adds
+ __ash ::= shfs '>>>'^ adds
+ __rol ::= shfs '<<|'^ adds
+ __ror ::= shfs '>>|'^ adds
+adds ::= muls^^ | __add^^ | __sub^^
+ __add ::= adds '+'^ muls
+ __sub ::= adds '-'^ muls
+muls ::= __exp^^  | __mul^^ | __div^^ | __mod^^
+ __mul ::= muls '*'^ __exp 
+ __div ::= muls '/'^ __exp
+ __mod ::= muls '%'^ __exp
+__exp  ::= __cast^^ | __cast '**'^ __exp
+__cast ::= mons^^ | mons '$'^ ID                        // attempt to cast a value to another type, throwing an exeption if unavailable
+mons ::= base ^^ | __pos^^ | __neg^^ | __not^^ 
+ __pos ::= '!+'^ mons
+ __neg ::= '!-'^ mons
+ __not ::= '!'^ mons
 
 base ::= derefValue^^ | '('^ seq^^ ')'^ | any | break^^ | continue^^ | return^^ | yield^^  
        | __bool^^ | __int32^^ | __real64^^ | __char^^ | __string^^ | __done^^ | __empty^^  
