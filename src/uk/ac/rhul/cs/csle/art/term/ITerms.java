@@ -628,7 +628,11 @@ public final class ITerms {
   // }
 
   /* Value system evaluation ********************************************************************************/
-  public int evaluateTerm(int term, int[] children) {
+  public int evaluateTerm(int term) {
+    return evaluateTerm(term, termChildren(term));
+  }
+
+  public int evaluateTerm(int term, int[] children) { // Why do we need this - surely just pass term?
     String rootSymbolString = termSymbolString(term);
     if (children.length == 0 || !rootSymbolString.startsWith("__")) return term; // Nothing to do
 

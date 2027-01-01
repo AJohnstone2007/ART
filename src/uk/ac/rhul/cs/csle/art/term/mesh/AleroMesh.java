@@ -5,8 +5,9 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.PrintStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -18,6 +19,7 @@ import javafx.collections.ObservableFloatArray;
 import javafx.collections.ObservableIntegerArray;
 import javafx.scene.shape.ObservableFaceArray;
 import javafx.scene.shape.TriangleMesh;
+import uk.ac.rhul.cs.csle.art.fx.Alero;
 import uk.ac.rhul.cs.csle.art.term.mesh.csg.CSG;
 import uk.ac.rhul.cs.csle.art.term.mesh.csg.Polygon;
 import uk.ac.rhul.cs.csle.art.term.mesh.csg.Vertex;
@@ -113,47 +115,149 @@ public class AleroMesh extends TriangleMesh {
       } catch (IOException e) {
         throw new Exception("Format error in ASCII STL file " + e.getMessage());
       }
-    else
+    else {
+      // 1. Load binary STL file into buffer
+      long initTime = System.nanoTime();
       try {
-        this.inputStream = new FileInputStream(file);
-        inputStream.read(buffer, 0, 80); // Skip the 80 byte header
-
-        int facetCount = readInt();
-        for (int i = 0; i < facetCount; i++)
-          readFacetBinary();
+        binarySTLBuffer = Files.readAllBytes(Paths.get(file.getPath()));
       } catch (FileNotFoundException e) {
         throw new Exception("Unable to open binary STL file ");
       } catch (IOException e) {
         throw new Exception("I/O error in binary STL file");
       }
+      long readTime = System.nanoTime();
+      bufferIndex = 80;
+      int facetCount = readInt();
+      Alero.console("Read binary STL with " + facetCount + " facets in " + String.format("%.3f", (readTime - initTime) * 1E-6) + "ms\n");
 
-    getPoints().resize(3 * pointMap.keySet().size());
-    for (Point v : pointMap.keySet()) {
-      int pointIndex = v.number * 3;
-      getPoints().set(pointIndex + 0, v.x);
-      getPoints().set(pointIndex + 1, v.y);
-      getPoints().set(pointIndex + 2, v.z);
+      // 2. Scan buffer, loading all points into the points array
+      float points[] = new float[facetCount * 9]; // three x,y,z points per triangle
+      for (int i = 0; i < points.length; i++)
+        points[i] = (float) -1.0;
+      int pointIndex = 0;
+      for (int f = 0; f < facetCount; f++) {
+        // bufferIndex += 3 * 4; // Skip normal (x,y,z) - three floats, four bytes each
+        readFloat();
+        readFloat();
+        readFloat();
+        for (int p = 0; p < 9; p++) // Read three points, each with an x,y,z value
+          points[pointIndex++] = readFloat();
+        bufferIndex += 2; // skip attributes
+      }
+      // 2a: Debug - print points array
+      // System.out.println("Points before sorting");
+      // for (int i = 0; i < points.length; i += 3)
+      // System.out.println(i + ": " + points[i] + ", " + points[i + 1] + ", " + points[i + 2]);
+
+      // 3. Quicksort points array
+      qsortFloatTriple(points, 0, points.length - 3); // Each point is three floats...
+
+      // 3a: Debug - print points array
+      // System.out.println("Points after sorting");
+      // for (int i = 0; i < points.length; i += 3)
+      // System.out.println(i + ": " + points[i] + ", " + points[i + 1] + ", " + points[i + 2]);
+
+      // 4. Slide down elements over duplicates
+      int topPoint = 0; // After sliding, th evalud block will be points[0..topPoint]
+      for (int i = 0; i < points.length; i += 3) {
+        if (compareFloatTriple(points[topPoint], points[topPoint + 1], points[topPoint + 2], points[i], points[i + 1], points[i + 2]) != 0) {
+          topPoint += 3;
+          points[topPoint] = points[i];
+          points[topPoint + 1] = points[i + 1];
+          points[topPoint + 2] = points[i + 2];
+        }
+      }
+      topPoint += 3; // Don't forget to include the final one in the valid block
+
+      // 4a: Debug - print points array
+      System.out.println("Points after sliding");
+      for (int i = 0; i < topPoint; i += 3)
+        System.out.println(1 + i / 3 + ": " + points[i] + ", " + points[i + 1] + ", " + points[i + 2]);
+
+      // 5. Rescan buffer loading facet array and edge array
     }
 
-    getTexCoords().resize(2);
-    for (int i = 0; i < getTexCoords().size(); i++)
-      getTexCoords().set(i, 0f);
+    // getPoints().resize(3 * pointMap.keySet().size());
+    // for (Point v : pointMap.keySet()) {
+    // int pointIndex = v.number * 3;
+    // getPoints().set(pointIndex + 0, v.x);
+    // getPoints().set(pointIndex + 1, v.y);
+    // getPoints().set(pointIndex + 2, v.z);
+    // }
+    //
+    // getTexCoords().resize(2);
+    // for (int i = 0; i < getTexCoords().size(); i++)
+    // getTexCoords().set(i, 0f);
+    //
+    // getFaces().resize(6 * faceMap.keySet().size());
+    // for (int i = 0; i < getFaceSmoothingGroups().size(); i++)
+    // getFaces().set(i, 0);
+    //
+    // getFaceSmoothingGroups().resize(faceMap.keySet().size());
+    // for (int i = 0; i < getFaceSmoothingGroups().size(); i++)
+    // getFaceSmoothingGroups().set(i, 0);
+    //
+    // int facetNumber = 0;
+    // for (Face f : faceMap.keySet()) {
+    // getFaces().set(facetNumber + 0, f.a);
+    // getFaces().set(facetNumber + 2, f.b);
+    // getFaces().set(facetNumber + 4, f.c);
+    // facetNumber += 6;
+    // }
+  }
 
-    getFaces().resize(6 * faceMap.keySet().size());
-    for (int i = 0; i < getFaceSmoothingGroups().size(); i++)
-      getFaces().set(i, 0);
-
-    getFaceSmoothingGroups().resize(faceMap.keySet().size());
-    for (int i = 0; i < getFaceSmoothingGroups().size(); i++)
-      getFaceSmoothingGroups().set(i, 0);
-
-    int facetNumber = 0;
-    for (Face f : faceMap.keySet()) {
-      getFaces().set(facetNumber + 0, f.a);
-      getFaces().set(facetNumber + 2, f.b);
-      getFaces().set(facetNumber + 4, f.c);
-      facetNumber += 6;
+  // Must be called with the first of the begin and end triples, typiclaly - and points.length - 3
+  private void qsortFloatTriple(float[] points, int begin, int end) {
+    if (begin < end) {
+      int partitionIndex = partitionFloatTriple(points, begin, end);
+      qsortFloatTriple(points, begin, partitionIndex - 3);
+      qsortFloatTriple(points, partitionIndex + 3, end);
     }
+  }
+
+  private int partitionFloatTriple(float[] points, int begin, int end) {
+    float pivotX = points[end];
+    float pivotY = points[end + 1];
+    float pivotZ = points[end + 2];
+
+    int i = (begin - 3);
+
+    for (int j = begin; j < end; j += 3) {
+      if (compareFloatTriple(points[j], points[j + 1], points[j + 2], pivotX, pivotY, pivotZ) <= 0) {
+        i += 3;
+        swap(points, j, i);
+      }
+    }
+
+    i += 3;
+    swap(points, i, end);
+    return i;
+  }
+
+  // compare triples left and right; ordering is x dominates over y over z
+  private int compareFloatTriple(float leftX, float leftY, float leftZ, float rightX, float rightY, float rightZ) {
+    if (leftX > rightX) return 1;
+    if (leftX < rightX) return -1;
+    if (leftY > rightY) return 1;
+    if (leftY < rightY) return -1;
+    if (leftZ > rightZ) return 1;
+    if (leftZ < rightZ) return -1;
+    return 0;
+  }
+
+  // swap the triples at startpositions i and j
+  private void swap(float points[], int i, int j) {
+    float tmpX = points[i];
+    float tmpY = points[i + 1];
+    float tmpZ = points[i + 2];
+
+    points[i] = points[j];
+    points[i + 1] = points[j + 1];
+    points[i + 2] = points[j + 2];
+
+    points[j] = tmpX;
+    points[j + 1] = tmpY;
+    points[j + 2] = tmpZ;
   }
 
   @Override
@@ -188,9 +292,9 @@ public class AleroMesh extends TriangleMesh {
    * Read ASCII or binary STL file collecting the set of vertices and facets so that we can make minimum size meshes Write an ASCII or binary STL file
    */
   private boolean isASCII;
-  private InputStream inputStream;
   private FileOutputStream outputStream;
-  private final byte[] buffer = new byte[80];
+  private byte[] binarySTLBuffer;
+  int bufferIndex;
   private Scanner scanner;
   private Point pointA, pointB, pointC;
   public Map<Point, Point> pointMap = new HashMap<>();
@@ -247,7 +351,8 @@ public class AleroMesh extends TriangleMesh {
     pointA = findVertex(readFloat(), readFloat(), readFloat());
     pointB = findVertex(readFloat(), readFloat(), readFloat());
     pointC = findVertex(readFloat(), readFloat(), readFloat());
-    inputStream.read(buffer, 0, 2); // Attributes - discard
+    // Util.debug("Read binary facet " + pointA + "; " + pointB + "; " + pointC);
+    bufferIndex += 2; // skip attributes
     findFace(new Face(pointA.number, pointB.number, pointC.number));
   }
 
@@ -255,9 +360,10 @@ public class AleroMesh extends TriangleMesh {
     return Float.intBitsToFloat(readInt());
   }
 
-  private int readInt() throws IOException { // Wow - very slow: each int is being read separately
-    inputStream.read(buffer, 0, 4);
-    return ((0xFF & buffer[3]) << 24) | ((0xFF & buffer[2]) << 16) | ((0xFF & buffer[1]) << 8) | ((0xFF & buffer[0]));
+  private int readInt() throws IOException {
+    // Note - Java guarantees left to right ordering: do not try this in C. We need 0xFF because of sign extension
+    return (0xFF & binarySTLBuffer[bufferIndex++]) | (0xFF & binarySTLBuffer[bufferIndex++]) << 8 | (0xFF & binarySTLBuffer[bufferIndex++]) << 16
+        | (0xFF & binarySTLBuffer[bufferIndex++]) << 24;
   }
 
   public void toASCIIFile(String filename) throws FileNotFoundException {

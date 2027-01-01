@@ -95,12 +95,15 @@ public class Alero extends Application {
     textStage = primaryStage;
     tw = new EditorWithConsoleWindow(textStage, -windowsKulge, 0, 800, screen.getHeight(), "Alero text", new MenuBuilderAlero(), fileContents);
     if (fileError) console("Error: unable to read input file " + filename);
-    // adlLexer = new LexerSingletonLongestMatch();
-    // aleroParser.cfgRules = artScriptInterpreter.currentCFGRules;
-    // adlParser.cfgRules.normalise();
+    run();
+    console("Running test code");
+    try {
+      currentMesh = new AleroMesh(new File("c:/adrian/eclipse/art/cubeBinary.stl"));
+      // addMesh(currentMesh);
+    } catch (Exception e) {
+      console("I/O error during STL import");
+    }
 
-    // Comment next line out for production!
-    // new JavaSandbox();
   }
 
   public String readFile(String filename) throws AleroException {
@@ -394,16 +397,17 @@ public class Alero extends Application {
     if (aleroLexer.lexicalisations.valid()) {
       aleroParser.parse(aleroLexer.lexicalisations);
       int derivation = aleroParser.derivations.derivationAsTerm();
-      console(ITerms.instance.toRawString(derivation));
+      console("Derivation: " + ITerms.instance.toRawString(derivation) + "\n");
+      console("Result: " + ITerms.instance.toRawString(ITerms.instance.evaluateTerm(derivation)) + "\n");
     }
-    try {
-      gw.meshGroup.getChildren().clear();
-      // consoleln("Returned value " + adlInterpreter.adlInterpret(tw.codeArea.getText()).javaValue());
-      // consoleln("Top level symbols " + adlInterpreter.topLevelSymbols);
-    } catch (RuntimeException e) {
-      consoleln("Abend");
-      consoleln(e.getMessage());
-    }
+    // try {
+    // gw.meshGroup.getChildren().clear();
+    // // consoleln("Returned value " + adlInterpreter.adlInterpret(tw.codeArea.getText()).javaValue());
+    // // consoleln("Top level symbols " + adlInterpreter.topLevelSymbols);
+    // } catch (RuntimeException e) {
+    // consoleln("Abend");
+    // consoleln(e.getMessage());
+    // }
   }
   // private class ADLInterpreter {
   // private final ITerms iTerms;
