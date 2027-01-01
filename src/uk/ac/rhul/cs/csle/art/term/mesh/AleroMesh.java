@@ -117,7 +117,8 @@ public class AleroMesh extends TriangleMesh {
       }
     else {
       // 1. Load binary STL file into buffer
-      long initTime = System.nanoTime();
+      long baseTime = System.nanoTime();
+      long initTime = baseTime;
       try {
         binarySTLBuffer = Files.readAllBytes(Paths.get(file.getPath()));
       } catch (FileNotFoundException e) {
@@ -125,21 +126,18 @@ public class AleroMesh extends TriangleMesh {
       } catch (IOException e) {
         throw new Exception("I/O error in binary STL file");
       }
-      long readTime = System.nanoTime();
+      long intervalTime = System.nanoTime();
+
       bufferIndex = 80;
       int facetCount = readInt();
-      Alero.console("Read binary STL with " + facetCount + " facets in " + String.format("%.3f", (readTime - initTime) * 1E-6) + "ms\n");
+      Alero.console("Read binary STL with " + facetCount + " facets in " + String.format("%.3f", (intervalTime - baseTime) * 1E-6) + "ms\n");
+      baseTime = System.nanoTime();
 
       // 2. Scan buffer, loading all points into the points array
       float points[] = new float[facetCount * 9]; // three x,y,z points per triangle
-      for (int i = 0; i < points.length; i++)
-        points[i] = (float) -1.0;
       int pointIndex = 0;
       for (int f = 0; f < facetCount; f++) {
-        // bufferIndex += 3 * 4; // Skip normal (x,y,z) - three floats, four bytes each
-        readFloat();
-        readFloat();
-        readFloat();
+        bufferIndex += 3 * 4; // Skip normal (x,y,z) - three floats, four bytes each
         for (int p = 0; p < 9; p++) // Read three points, each with an x,y,z value
           points[pointIndex++] = readFloat();
         bufferIndex += 2; // skip attributes
@@ -158,7 +156,7 @@ public class AleroMesh extends TriangleMesh {
       // System.out.println(i + ": " + points[i] + ", " + points[i + 1] + ", " + points[i + 2]);
 
       // 4. Slide down elements over duplicates
-      int topPoint = 0; // After sliding, th evalud block will be points[0..topPoint]
+      int topPoint = 0; // After sliding, the valid block will be points[0..topPoint]
       for (int i = 0; i < points.length; i += 3) {
         if (compareFloatTriple(points[topPoint], points[topPoint + 1], points[topPoint + 2], points[i], points[i + 1], points[i + 2]) != 0) {
           topPoint += 3;
@@ -168,45 +166,86 @@ public class AleroMesh extends TriangleMesh {
         }
       }
       topPoint += 3; // Don't forget to include the final one in the valid block
+      intervalTime = System.nanoTime();
 
-      // 4a: Debug - print points array
-      System.out.println("Points after sliding");
-      for (int i = 0; i < topPoint; i += 3)
-        System.out.println(1 + i / 3 + ": " + points[i] + ", " + points[i + 1] + ", " + points[i + 2]);
+      // // 4a: Debug - print points array
+      // System.out.println("Points after sliding");
+      // for (int i = 0; i < topPoint; i += 3)
+      // System.out.println(i + ": " + points[i] + ", " + points[i + 1] + ", " + points[i + 2]);
+
+      Alero.console("Points compressed from " + (points.length / 3) + " to " + (topPoint / 3) + " in " + String.format("%.3f", (intervalTime - baseTime) * 1E-6)
+          + "ms\n");
+      baseTime = System.nanoTime();
 
       // 5. Rescan buffer loading facet array and edge array
+      bufferIndex = 80;
+      readInt(); // Skip facet count
+
+      int facets[] = new int[facetCount * 6];
+      for (int f = 0; f < facetCount; f++) {
+        bufferIndex += 3 * 4; // Skip normal (x,y,z) - three floats, four bytes each
+        for (int p = 0; p < 3; p++) {// Read three points, each with an x,y,z value
+          float x = readFloat();
+          float y = readFloat();
+          float z = readFloat();
+
+          int point = binarySearchFloatTriple(points, 0, topPoint, x, y, z);
+
+          // System.out.println("Read point (" + x + ", " + y + ", " + z + ") located at points array position " + point);
+
+          facets[f * 6 + p * 2] = point / 3; // Leaving zeroes for the texture point
+          facets[f * 6 + p * 2 + 1] = 0;
+        }
+        bufferIndex += 2; // skip attributes
+      }
+
+      getFaceSmoothingGroups().resize(facetCount);
+
+      intervalTime = System.nanoTime();
+
+      // 5a: Debug - print facets array
+      // System.out.println("Facets array");
+      // for (int f = 0; f < facetCount; f++)
+      // System.out
+      // .println(f + ": " + facets[f] + ", " + facets[f + 1] + ", " + facets[f + 2] + ", " + facets[f + 3] + ", " + facets[f + 4] + ", " + facets[f + 5]);
+
+      Alero.console("Facets mapped in " + String.format("%.3f", (intervalTime - baseTime) * 1E-6) + "ms\n");
+      baseTime = System.nanoTime();
+
+      getPoints().addAll(points, 0, topPoint);
+      getFaces().addAll(facets);
+
+      intervalTime = System.nanoTime();
+      Alero.console("Mesh loaded in" + String.format("%.3f", (intervalTime - baseTime) * 1E-6) + "ms\n");
+
+      Alero.console("STL load in" + String.format("%.3f", (intervalTime - initTime) * 1E-6) + "ms\n");
     }
 
-    // getPoints().resize(3 * pointMap.keySet().size());
-    // for (Point v : pointMap.keySet()) {
-    // int pointIndex = v.number * 3;
-    // getPoints().set(pointIndex + 0, v.x);
-    // getPoints().set(pointIndex + 1, v.y);
-    // getPoints().set(pointIndex + 2, v.z);
-    // }
-    //
-    // getTexCoords().resize(2);
-    // for (int i = 0; i < getTexCoords().size(); i++)
-    // getTexCoords().set(i, 0f);
-    //
-    // getFaces().resize(6 * faceMap.keySet().size());
-    // for (int i = 0; i < getFaceSmoothingGroups().size(); i++)
-    // getFaces().set(i, 0);
-    //
-    // getFaceSmoothingGroups().resize(faceMap.keySet().size());
-    // for (int i = 0; i < getFaceSmoothingGroups().size(); i++)
-    // getFaceSmoothingGroups().set(i, 0);
-    //
-    // int facetNumber = 0;
-    // for (Face f : faceMap.keySet()) {
-    // getFaces().set(facetNumber + 0, f.a);
-    // getFaces().set(facetNumber + 2, f.b);
-    // getFaces().set(facetNumber + 4, f.c);
-    // facetNumber += 6;
-    // }
+    getTexCoords().resize(2);
+    for (int i = 0; i < getTexCoords().size(); i++)
+      getTexCoords().set(i, 0f);
   }
 
-  // Must be called with the first of the begin and end triples, typiclaly - and points.length - 3
+  private int binarySearchFloatTriple(float[] points, int low, int high, float keyX, float keyY, float keyZ) {
+    int mid;
+
+    while (low <= high) {
+      mid = 3 * (low / 3 + ((high / 3 - low / 3) / 2));
+      switch (compareFloatTriple(points[mid], points[mid + 1], points[mid + 2], keyX, keyY, keyZ)) {
+      case -1:
+        low = mid + 3;
+        break;
+      case +1:
+        high = mid - 3;
+        break;
+      default:
+        return mid;
+      }
+    }
+    return -1;
+  }
+
+  // Must be called with the first of the begin and end triples, typically - and points.length - 3
   private void qsortFloatTriple(float[] points, int begin, int end) {
     if (begin < end) {
       int partitionIndex = partitionFloatTriple(points, begin, end);

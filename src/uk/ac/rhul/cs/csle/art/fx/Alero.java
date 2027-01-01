@@ -86,22 +86,24 @@ public class Alero extends Application {
       fileError = true;
     }
 
-    final int windowsKulge = 7; // This is a fudge factor for Windows 10 and 11 where invisible framing still takes 7 pixels horizontally and 5 vertically
+    final int windowsKluge = 7; // This is a fudge factor for Windows 10 and 11 where invisible framing still takes 7 pixels horizontally and 5 vertically
 
     Rectangle2D screen = Screen.getPrimary().getBounds();
     graphicsStage = new Stage();
-    gw = new GraphicsWindow(graphicsStage, 800 - 3 * windowsKulge, 0, screen.getWidth() - 800 + 4 * windowsKulge, screen.getHeight(), "Alero graphics",
+    gw = new GraphicsWindow(graphicsStage, 800 - 3 * windowsKluge, 0, screen.getWidth() - 800 + 4 * windowsKluge, screen.getHeight(), "Alero graphics",
         new MenuBuilderAlero(), 500.0);
     textStage = primaryStage;
-    tw = new EditorWithConsoleWindow(textStage, -windowsKulge, 0, 800, screen.getHeight(), "Alero text", new MenuBuilderAlero(), fileContents);
+    tw = new EditorWithConsoleWindow(textStage, -windowsKluge, 0, 800, screen.getHeight(), "Alero text", new MenuBuilderAlero(), fileContents);
     if (fileError) console("Error: unable to read input file " + filename);
     run();
     console("Running test code");
     try {
-      currentMesh = new AleroMesh(new File("c:/adrian/eclipse/art/cubeBinary.stl"));
-      // addMesh(currentMesh);
+      // currentMesh = new AleroMesh(new File("c:/adrian/eclipse/art/cubeBinary.stl"));
+      currentMesh = new AleroMesh(new File("c:/adrian/eclipse/art/dv.stl"));
+      currentMesh.centreBoundingBox();
+      addMesh(currentMesh);
     } catch (Exception e) {
-      console("I/O error during STL import");
+      console("Exception during STL import" + e.getMessage());
     }
 
   }
@@ -242,7 +244,7 @@ public class Alero extends Application {
           currentMesh = new AleroMesh(file);
           addMesh(currentMesh);
         } catch (Exception e) {
-          console("I/O error during STL import");
+          console("Exception during STL import: " + e.getMessage());
         }
       }
       break;
